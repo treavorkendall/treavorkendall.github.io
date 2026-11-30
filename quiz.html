@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Types of reactions quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento:wght@400;700&family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --ink:#1a1a1a; --muted:#5a5a5a; --rule:#e2e0e8; --accent:#554584;
+  --accent-soft:#eeebf6; --good:#2c7a4b; --good-soft:#e6f3eb; --bad:#a5202d; --bad-soft:#f8e7e9;
+  --redox:#554584; --acid:#b06a12; --ppt:#0f7c8a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16151a; --ink:#ecebf0; --muted:#a9a7b3; --rule:#34323d; --accent:#b4a8e6;
+    --accent-soft:#262238; --good:#7fd1a0; --good-soft:#18301f; --bad:#f08f98; --bad-soft:#3a1c20;
+    --redox:#b4a8e6; --acid:#e7b064; --ppt:#6fcbd6; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16151a; --ink:#ecebf0; --muted:#a9a7b3; --rule:#34323d; --accent:#b4a8e6;
+  --accent-soft:#262238; --good:#7fd1a0; --good-soft:#18301f; --bad:#f08f98; --bad-soft:#3a1c20;
+  --redox:#b4a8e6; --acid:#e7b064; --ppt:#6fcbd6; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Quattrocento Sans",Arial,Helvetica,sans-serif;font-size:18px;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:40px 22px 64px}
+h1{font-family:Quattrocento,Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,6vw,46px);line-height:1.1;margin:0 0 10px;color:var(--accent)}
+.lede{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 28px;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+.key li{display:flex;align-items:center;gap:8px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tally{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px 0;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.dots{display:flex;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--rule)}
+.dot.good{background:var(--good);border-color:var(--good)}
+.dot.bad{background:var(--bad);border-color:var(--bad)}
+section.q{padding:30px 0 26px;border-bottom:1px solid var(--rule)}
+.qnum{font-family:Quattrocento,Georgia,serif;font-size:15px;color:var(--muted);margin:0 0 6px}
+.stem{margin:0 0 12px}
+.eq{font-family:Quattrocento,Georgia,"Times New Roman",serif;font-size:clamp(18px,3.4vw,22px);margin:4px 0 16px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.opt{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--rule);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:17px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.opt:disabled{cursor:default}
+.letter{font-family:Quattrocento,Georgia,serif;font-weight:700;min-width:1.4em;color:var(--muted)}
+.opt .f{font-family:Quattrocento,Georgia,"Times New Roman",serif}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.correct .letter{color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .letter{color:var(--bad)}
+.opt.faded{opacity:.55}
+.feedback{margin:14px 0 0;padding:14px 16px;border-radius:10px;background:var(--accent-soft);font-size:16px}
+.feedback[hidden]{display:none}
+.verdict{font-weight:700;margin:0 0 4px}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+.feedback p{margin:0}
+.feedback p + p{margin-top:6px}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:1px 9px;border-radius:999px;margin-left:6px;vertical-align:1px;border:1.5px solid currentColor}
+.tag.redox{color:var(--redox)} .tag.acid{color:var(--acid)} .tag.ppt{color:var(--ppt)}
+.summary{padding:32px 0 0}
+.summary h2{font-family:Quattrocento,Georgia,serif;font-weight:400;font-size:30px;margin:0 0 8px;color:var(--accent)}
+.summary p{margin:0 0 18px;color:var(--muted)}
+.btn{font:inherit;font-size:16px;font-weight:700;padding:11px 20px;border-radius:10px;border:1.5px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+sub,sup{font-size:.7em;line-height:0}
+@media (max-width:480px){main{padding:28px 16px 48px} body{font-size:17px}}
+@media (prefers-reduced-motion: reduce){.opt{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Types of reactions</h1>
+  <p class="lede">Six questions on precipitation, acid–base, and redox reactions. Pick an answer to see whether you’re right and why. Each question locks once you answer.</p>
+  <ul class="key" aria-label="Reaction type colors">
+    <li><span class="swatch" style="background:var(--ppt)"></span>Precipitation: ions form a solid</li>
+    <li><span class="swatch" style="background:var(--acid)"></span>Acid–base: an H⁺ is transferred</li>
+    <li><span class="swatch" style="background:var(--redox)"></span>Redox: electrons are transferred</li>
+  </ul>
+  <div class="tally" aria-live="polite">
+    <span id="tallyText">0 of 6 answered</span>
+    <span class="dots" id="dots" aria-hidden="true"></span>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary" hidden>
+    <h2 id="sumHead"></h2>
+    <p id="sumText"></p>
+    <button class="btn" id="retry" type="button">Start over</button>
+  </div>
+</main>
+<script>
+const Q = [
+ {stem:"How is this reaction classified?",
+  eq:"Zn(<i>s</i>) + 2 HCl(<i>aq</i>) → ZnCl<sub>2</sub>(<i>aq</i>) + H<sub>2</sub>(<i>g</i>)",
+  type:["redox","Redox"],
+  opts:[
+   ["Acid–base, because HCl is an acid", "HCl is an acid, but no H⁺ is passed to a base here. Instead, H⁺ gains electrons and becomes H₂ gas."],
+   ["Precipitation, because a product leaves the solution", "H₂ escapes as a gas, not a solid. Precipitation means ions combining to form an insoluble solid."],
+   ["Redox, because Zn goes from 0 to +2 and H goes from +1 to 0", "Zn loses 2 electrons (oxidized) and each H⁺ gains 1 electron (reduced). A metal reacting with an acid to make H₂ is always redox."],
+   ["None of these; it’s a single-replacement reaction", "Single replacement describes the pattern, but on the AP exam every single-replacement reaction is classified as redox, because oxidation numbers change."]],
+  ans:2},
+ {stem:"Which of the following is an acid–base reaction?",
+  opts:[
+   ["<span class='f'>NH<sub>3</sub>(<i>aq</i>) + HC<sub>2</sub>H<sub>3</sub>O<sub>2</sub>(<i>aq</i>) → NH<sub>4</sub><sup>+</sup>(<i>aq</i>) + C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>(<i>aq</i>)</span>", "Acetic acid donates an H⁺ to NH₃, which accepts it. That proton transfer makes this a Brønsted–Lowry acid–base reaction."],
+   ["<span class='f'>Fe<sub>2</sub>O<sub>3</sub>(<i>s</i>) + 3 CO(<i>g</i>) → 2 Fe(<i>s</i>) + 3 CO<sub>2</sub>(<i>g</i>)</span>", "This is redox: Fe goes from +3 to 0, and C goes from +2 to +4."],
+   ["<span class='f'>BaCl<sub>2</sub>(<i>aq</i>) + Na<sub>2</sub>SO<sub>4</sub>(<i>aq</i>) → BaSO<sub>4</sub>(<i>s</i>) + 2 NaCl(<i>aq</i>)</span>", "This is precipitation: Ba²⁺ and SO₄²⁻ combine to form an insoluble solid."],
+   ["<span class='f'>2 H<sub>2</sub>O<sub>2</sub>(<i>aq</i>) → 2 H<sub>2</sub>O(<i>l</i>) + O<sub>2</sub>(<i>g</i>)</span>", "This is redox: oxygen in H₂O₂ (−1) is both oxidized to 0 in O₂ and reduced to −2 in H₂O."]],
+  ans:0, type:["acid","Acid–base"]},
+ {stem:"How is the combustion of propane best classified?",
+  eq:"C<sub>3</sub>H<sub>8</sub>(<i>g</i>) + 5 O<sub>2</sub>(<i>g</i>) → 3 CO<sub>2</sub>(<i>g</i>) + 4 H<sub>2</sub>O(<i>g</i>)",
+  type:["redox","Redox"],
+  opts:[
+   ["Acid–base, because water is a product", "Producing water doesn’t make a reaction acid–base. No H⁺ is transferred from an acid to a base."],
+   ["Redox, because O goes from 0 in O<sub>2</sub> to −2 in the products", "Any element that reacts in its elemental form changes oxidation number, so the reaction is redox. Combustion is always redox: O₂ is reduced and the fuel’s carbon is oxidized."],
+   ["Combustion, which is a separate category from redox", "Combustion is a useful label, but every combustion reaction is a redox reaction. O₂ gains electrons."],
+   ["Precipitation, because new substances form from gases", "Precipitation requires ions in solution forming an insoluble solid. Everything here is a gas."]],
+  ans:1},
+ {stem:"A student mixes Pb(NO<sub>3</sub>)<sub>2</sub>(<i>aq</i>) with KI(<i>aq</i>), and a bright yellow solid forms. Which choice correctly classifies the reaction and names the spectator ions?",
+  type:["ppt","Precipitation"],
+  opts:[
+   ["Redox; the spectator ions are Pb<sup>2+</sup> and I<sup>−</sup>", "No oxidation numbers change: Pb stays +2 and I stays −1. Pb²⁺ and I⁻ are the ions that react, so they can’t be spectators."],
+   ["Acid–base; the spectator ions are K<sup>+</sup> and NO<sub>3</sub><sup>−</sup>", "The spectator ions are right, but no H⁺ is transferred, so the reaction isn’t acid–base."],
+   ["Precipitation; the spectator ions are Pb<sup>2+</sup> and NO<sub>3</sub><sup>−</sup>", "Pb²⁺ ends up in the solid, so it isn’t a spectator. Check which ions appear unchanged on both sides."],
+   ["Precipitation; the spectator ions are K<sup>+</sup> and NO<sub>3</sub><sup>−</sup>", "Pb²⁺ + 2 I⁻ → PbI₂(s) is the net ionic equation. K⁺ and NO₃⁻ stay dissolved and unchanged."]],
+  ans:3},
+ {stem:"Which of the following is <b>not</b> a redox reaction?",
+  type:["none","Not redox"],
+  opts:[
+   ["<span class='f'>2 Na(<i>s</i>) + Cl<sub>2</sub>(<i>g</i>) → 2 NaCl(<i>s</i>)</span>", "This is redox: Na goes from 0 to +1, and Cl goes from 0 to −1."],
+   ["<span class='f'>CaCO<sub>3</sub>(<i>s</i>) → CaO(<i>s</i>) + CO<sub>2</sub>(<i>g</i>)</span>", "Ca stays +2, C stays +4, and O stays −2. No oxidation numbers change, so this decomposition isn’t redox. Not every decomposition is redox!"],
+   ["<span class='f'>2 H<sub>2</sub>O(<i>l</i>) → 2 H<sub>2</sub>(<i>g</i>) + O<sub>2</sub>(<i>g</i>)</span>", "This is redox: H goes from +1 to 0, and O goes from −2 to 0."],
+   ["<span class='f'>Cu(<i>s</i>) + 2 Ag<sup>+</sup>(<i>aq</i>) → Cu<sup>2+</sup>(<i>aq</i>) + 2 Ag(<i>s</i>)</span>", "This is redox: Cu loses electrons (0 to +2), and Ag⁺ gains them (+1 to 0)."]],
+  ans:1},
+ {stem:"An antacid tablet containing solid Mg(OH)<sub>2</sub> dissolves when it’s added to hydrochloric acid. How is this reaction classified?",
+  eq:"Mg(OH)<sub>2</sub>(<i>s</i>) + 2 H<sup>+</sup>(<i>aq</i>) → Mg<sup>2+</sup>(<i>aq</i>) + 2 H<sub>2</sub>O(<i>l</i>)",
+  type:["acid","Acid–base"],
+  opts:[
+   ["Precipitation, because a solid is involved", "Here a solid dissolves rather than forms. Precipitation means a solid is produced from ions in solution."],
+   ["Redox, because Mg<sup>2+</sup> ions are produced", "Mg is +2 in Mg(OH)₂ and +2 as Mg²⁺, so its oxidation number doesn’t change."],
+   ["Acid–base, because OH<sup>−</sup> accepts H<sup>+</sup> to form water", "Each OH⁻ in the solid accepts an H⁺ from the acid. That’s a neutralization, and it’s why the solid dissolves."],
+   ["Physical change, because the solid just dissolves", "Dissolving alone would leave the formula unchanged, but here new water molecules form. That’s a chemical reaction."]],
+  ans:2}
+];
+
+const quiz=document.getElementById('quiz'), dotsEl=document.getElementById('dots');
+let answered=0, correct=0;
+const results=[];
+
+function build(){
+  quiz.innerHTML=''; dotsEl.innerHTML=''; answered=0; correct=0; results.length=0;
+  document.getElementById('summary').hidden=true;
+  Q.forEach((q,i)=>{
+    const d=document.createElement('span'); d.className='dot'; dotsEl.appendChild(d);
+    const s=document.createElement('section'); s.className='q'; s.setAttribute('aria-labelledby','qs'+i);
+    s.innerHTML=`<p class="qnum">Question ${i+1} of ${Q.length}</p>
+      <p class="stem" id="qs${i}">${q.stem}</p>
+      ${q.eq?`<div class="eq">${q.eq}</div>`:''}
+      <ul class="opts">${q.opts.map((o,j)=>`<li><button class="opt" type="button" data-q="${i}" data-o="${j}"><span class="letter">${'ABCD'[j]}</span><span>${o[0]}</span></button></li>`).join('')}</ul>
+      <div class="feedback" id="fb${i}" hidden aria-live="polite"></div>`;
+    quiz.appendChild(s);
+  });
+  updateTally();
+}
+
+function updateTally(){
+  document.getElementById('tallyText').textContent =
+    answered===0 ? `0 of ${Q.length} answered` : `${answered} of ${Q.length} answered, ${correct} correct`;
+}
+
+quiz.addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(!b||b.disabled) return;
+  const i=+b.dataset.q, j=+b.dataset.o, q=Q[i], ok=j===q.ans;
+  const btns=quiz.querySelectorAll(`.opt[data-q="${i}"]`);
+  btns.forEach((x,k)=>{
+    x.disabled=true;
+    if(k===q.ans) x.classList.add('correct');
+    else if(k===j) x.classList.add('wrong');
+    else x.classList.add('faded');
+  });
+  answered++; if(ok) correct++; results[i]=ok;
+  dotsEl.children[i].classList.add(ok?'good':'bad');
+  const tag = q.type[0]==='none' ? '' : `<span class="tag ${q.type[0]}">${q.type[1]}</span>`;
+  const fb=document.getElementById('fb'+i);
+  fb.innerHTML = `<p class="verdict ${ok?'good':'bad'}">${ok?'Correct':'Not quite'}${tag}</p>
+    ${ok?'':`<p>${q.opts[j][1]}</p>`}
+    <p>${ok?'':'<b>Answer '+'ABCD'[q.ans]+':</b> '}${q.opts[q.ans][1]}</p>`;
+  fb.hidden=false;
+  updateTally();
+  if(answered===Q.length) finish();
+});
+
+function finish(){
+  const s=document.getElementById('summary');
+  document.getElementById('sumHead').textContent=`${correct} out of ${Q.length}`;
+  const missed=results.map((r,i)=>r?null:i+1).filter(Boolean);
+  document.getElementById('sumText').textContent = missed.length===0
+    ? 'You classified every reaction correctly. The key move each time: check for a solid forming, an H⁺ changing partners, or oxidation numbers changing.'
+    : `Review question${missed.length>1?'s':''} ${missed.join(', ').replace(/, ([^,]*)$/,' and $1')}. For each one, check three things: does a solid form from ions, does an H⁺ change partners, and do any oxidation numbers change?`;
+  s.hidden=false;
+}
+
+document.getElementById('retry').addEventListener('click',()=>{build();window.scrollTo({top:0,behavior:'smooth'});});
+build();
+</script>
+</body>
+</html>
