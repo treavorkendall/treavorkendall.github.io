@@ -10,7 +10,7 @@
 - [Wave Boundary](https://treavorkendall.github.io/wave2.html)
 - [Galvanic Cell](https://ai.studio/apps/f0e1f7f3-ddcb-4e79-abcc-335919563b6e?fullscreenApplet=true)
 - [reaction type quiz](https://treavorkendall.github.io/quiz.html)
-- [reaction type quiz](https://treavorkendall.github.io/APchemCheckIn.html)
+- [AP Chemistry Quiz](https://treavorkendall.github.io/APchemCheckIn.html)
 
 ## Art.
 
