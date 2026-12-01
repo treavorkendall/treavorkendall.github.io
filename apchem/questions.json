@@ -1,0 +1,705 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "curriculum": "AP Chemistry CED (Units 1-9)",
+    "description": "Host this file alongside index.html in your GitHub Pages repository. Append new questions using the Export to Bank JSON button inside the app."
+  },
+  "questions": [
+    {
+      "unit": 1,
+      "topicCode": "1.6",
+      "topicName": "1.6 Photoelectron Spectroscopy",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "The complete photoelectron spectrum (PES) of a neutral element is shown below. Which element is represented by this spectrum?",
+      "diagram": "<svg viewBox=\"0 0 420 155\" class=\"w-full max-w-md my-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-2\">\n                            <line x1=\"40\" y1=\"125\" x2=\"400\" y2=\"125\" stroke=\"#71717a\" stroke-width=\"1.5\"/>\n                            <line x1=\"40\" y1=\"20\" x2=\"40\" y2=\"125\" stroke=\"#71717a\" stroke-width=\"1.5\"/>\n                            <text x=\"220\" y=\"148\" fill=\"#a1a1aa\" font-size=\"10\" text-anchor=\"middle\" font-family=\"monospace\">Binding Energy (MJ/mol) — Decreasing →</text>\n                            <text x=\"14\" y=\"72\" fill=\"#a1a1aa\" font-size=\"10\" text-anchor=\"middle\" transform=\"rotate(-90 14 72)\" font-family=\"monospace\">Rel. Electrons</text>\n                            <line x1=\"75\" y1=\"125\" x2=\"75\" y2=\"85\" stroke=\"#c8bef0\" stroke-width=\"3\"/>\n                            <text x=\"75\" y=\"79\" fill=\"#e4e4e7\" font-size=\"9\" text-anchor=\"middle\" font-family=\"monospace\">64.0 (2e⁻)</text>\n                            <line x1=\"165\" y1=\"125\" x2=\"165\" y2=\"85\" stroke=\"#c8bef0\" stroke-width=\"3\"/>\n                            <text x=\"165\" y=\"79\" fill=\"#e4e4e7\" font-size=\"9\" text-anchor=\"middle\" font-family=\"monospace\">6.84 (2e⁻)</text>\n                            <line x1=\"255\" y1=\"125\" x2=\"255\" y2=\"28\" stroke=\"#c8bef0\" stroke-width=\"3\"/>\n                            <text x=\"255\" y=\"22\" fill=\"#e4e4e7\" font-size=\"9\" text-anchor=\"middle\" font-family=\"monospace\">3.67 (6e⁻)</text>\n                            <line x1=\"355\" y1=\"125\" x2=\"355\" y2=\"105\" stroke=\"#c8bef0\" stroke-width=\"3\"/>\n                            <text x=\"355\" y=\"99\" fill=\"#e4e4e7\" font-size=\"9\" text-anchor=\"middle\" font-family=\"monospace\">0.80 (1e⁻)</text>\n                        </svg>",
+      "options": [
+        "Boron (B)",
+        "Sodium (Na)",
+        "Aluminum (Al)",
+        "Nitrogen (N)"
+      ],
+      "correctAnswer": "Sodium (Na)",
+      "explanation": "Answer B. Summing the relative electron counts gives 2 + 2 + 6 + 1 = 11 electrons (1s² 2s² 2p⁶ 3s¹), which corresponds to neutral sodium (Z = 11). Boron (5 e⁻) and nitrogen (7 e⁻) have fewer electrons, and aluminum (13 e⁻) would exhibit an additional 3p¹ peak."
+    },
+    {
+      "unit": 1,
+      "topicCode": "1.3",
+      "topicName": "1.3 Elemental Composition of Pure Substances",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A pure sample of an unknown metal oxide has the formula MO. If 4.03 g of MO contains 2.43 g of metal M, what is the identity of metal M?",
+      "options": [
+        "Magnesium (Mg)",
+        "Calcium (Ca)",
+        "Barium (Ba)",
+        "Strontium (Sr)"
+      ],
+      "correctAnswer": "Magnesium (Mg)",
+      "explanation": "Answer A. Mass of O = 4.03 g − 2.43 g = 1.60 g O, which is 0.100 mol O. In a 1:1 formula MO, there is 0.100 mol M, so molar mass of M = 2.43 g / 0.100 mol = 24.3 g/mol (Mg)."
+    },
+    {
+      "unit": 1,
+      "topicCode": "1.7",
+      "topicName": "1.7 Periodic Trends",
+      "difficulty": "hard",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Successive ionization energies (in kJ/mol) for a Period 3 element X are shown in the table below. Which formula represents the most stable binary compound formed between element X and chlorine?",
+      "table": {
+        "headers": [
+          "IE₁",
+          "IE₂",
+          "IE₃",
+          "IE₄",
+          "IE₅"
+        ],
+        "rows": [
+          [
+            "578",
+            "1,817",
+            "2,745",
+            "11,577",
+            "14,842"
+          ]
+        ]
+      },
+      "options": [
+        "XCl",
+        "XCl₂",
+        "XCl₃",
+        "XCl₄"
+      ],
+      "correctAnswer": "XCl₃",
+      "explanation": "Answer C. There is a massive jump between IE₃ (2,745 kJ/mol) and IE₄ (11,577 kJ/mol), indicating that element X has 3 valence electrons (Aluminum, Al) and forms a +3 cation (Al³⁺), yielding AlCl₃."
+    },
+    {
+      "unit": 1,
+      "topicCode": "1.7",
+      "topicName": "1.7 Periodic Trends",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "Consider neutral atoms of sulfur (S) and phosphorus (P).\n(a) Write the ground-state electron configuration for a neutral S atom.\n(b) Explain why the first ionization energy of S is slightly lower than that of P despite S having a greater nuclear charge.",
+      "rubric": "(a) 1s² 2s² 2p⁶ 3s² 3p⁴ (or [Ne] 3s² 3p⁴) (1 pt).\n(b) In S, two electrons occupy the same 3p orbital and experience electron-electron repulsion, making it slightly easier to remove one of those paired electrons compared to removing an unpaired 3p electron from P (1 pt)."
+    },
+    {
+      "unit": 1,
+      "topicCode": "1.4",
+      "topicName": "1.4 Composition of Mixtures",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "A student analyzes a 2.00 g mixture of NaCl and KCl by dissolving it in water and adding excess AgNO₃(aq) to precipitate all chloride ions as AgCl(s). The dried AgCl(s) precipitate has a mass of 4.30 g (molar mass = 143.32 g/mol).\n(a) Calculate the total moles of Cl⁻ present in the 2.00 g sample.\n(b) Write the net ionic equation for the precipitation reaction.\n(c) Determine whether the mass percent of NaCl in the mixture is greater than 50%, less than 50%, or equal to 50%. Justify your answer quantitatively.\n(d) If the precipitate was not completely dry when weighed, how would the calculated mass percent of NaCl be affected?",
+      "rubric": "(a) 4.30 g AgCl / 143.32 g/mol = 0.0300 mol Cl⁻ (1 pt).\n(b) Ag⁺(aq) + Cl⁻(aq) → AgCl(s) (1 pt).\n(c) Pure 2.00 g NaCl = 0.0342 mol Cl⁻; pure 2.00 g KCl = 0.0268 mol Cl⁻. Since 0.0300 mol is closer to 0.0268 mol, NaCl is less than 50% (~43% NaCl) (1 pt).\n(d) Water adds apparent mass to AgCl, inflating calculated moles of Cl⁻ and artificially increasing the calculated mass percent of NaCl (which has higher Cl⁻ per gram) (1 pt)."
+    },
+    {
+      "unit": 2,
+      "topicCode": "2.7",
+      "topicName": "2.7 VSEPR and Hybridization",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Which of the following species has a trigonal pyramidal molecular geometry and sp³ hybridization around the central atom?",
+      "options": [
+        "BF₃",
+        "SO₃",
+        "NH₃",
+        "CO₃²⁻"
+      ],
+      "correctAnswer": "NH₃",
+      "explanation": "Answer C. NH₃ has 3 bonding pairs and 1 lone pair around N (4 electron domains → sp³ hybridization), producing a trigonal pyramidal geometry. BF₃, SO₃, and CO₃²⁻ all have 3 electron domains and trigonal planar geometry."
+    },
+    {
+      "unit": 2,
+      "topicCode": "2.3",
+      "topicName": "2.3 Structure of Ionic Solids",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Based on the ionic radii and charges in the table below, which ionic compound has the greatest lattice energy magnitude?",
+      "table": {
+        "headers": [
+          "Ion",
+          "Na⁺",
+          "Mg²⁺",
+          "Ca²⁺",
+          "Cl⁻",
+          "O²⁻",
+          "S²⁻"
+        ],
+        "rows": [
+          [
+            "Ionic Radius (pm)",
+            "102",
+            "72",
+            "100",
+            "181",
+            "140",
+            "184"
+          ]
+        ]
+      },
+      "options": [
+        "NaCl",
+        "CaS",
+        "MgO",
+        "Na₂O"
+      ],
+      "correctAnswer": "MgO",
+      "explanation": "Answer C. By Coulomb’s Law (F ∝ q₁q₂/r²), lattice energy increases with higher ion charges (+2/−2 for MgO and CaS) and smaller internuclear distance (Mg²⁺ = 72 pm and O²⁻ = 140 pm are smaller than Ca²⁺ and S²⁻)."
+    },
+    {
+      "unit": 2,
+      "topicCode": "2.6",
+      "topicName": "2.6 Resonance and Formal Charge",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "Consider the thiocyanate ion, SCN⁻.\n(a) Draw a complete Lewis electron-dot structure for SCN⁻ in which carbon is the central atom and formal charges are minimized.\n(b) Identify the hybridization of the carbon atom in SCN⁻.",
+      "rubric": "(a) [:S−C≡N:]⁻ with all lone pairs shown; placing the triple bond between C and N puts the −1 formal charge on the more electronegative N atom (1 pt).\n(b) sp hybridization (1 pt)."
+    },
+    {
+      "unit": 2,
+      "topicCode": "2.4",
+      "topicName": "2.4 Structure of Metals and Alloys",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "Compare the structure and properties of solid potassium bromide (KBr) and solid copper (Cu).\n(a) Identify the primary type of bonding present in KBr(s) and in Cu(s).\n(b) Explain, in terms of particle-level interactions, why Cu(s) is malleable whereas KBr(s) is brittle when struck with a hammer.\n(c) Explain why KBr(aq) conducts electricity while KBr(s) does not.\n(d) Brass is formed by replacing some copper atoms in the crystal lattice with zinc atoms. Identify the type of alloy formed and explain why zinc atoms can substitute for copper atoms.",
+      "rubric": "(a) KBr has ionic bonding; Cu has metallic bonding (1 pt).\n(b) In Cu, delocalized valence electrons allow metal cations to slide past one another without breaking metallic attractions; in KBr, shifting layers aligns like-charged ions, causing strong electrostatic repulsion and cleavage (1 pt).\n(c) Ions in KBr(s) are fixed in a rigid lattice, whereas ions in KBr(aq) are mobile charge carriers (1 pt).\n(d) Substitutional alloy, because Cu and Zn have similar atomic radii (1 pt)."
+    },
+    {
+      "unit": 3,
+      "topicCode": "3.1",
+      "topicName": "3.1 Intermolecular and Interparticle Forces",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "At 25°C, which substance has the highest normal boiling point?",
+      "options": [
+        "CH₄",
+        "CH₃OCH₃",
+        "CH₃CH₂OH",
+        "CH₃F"
+      ],
+      "correctAnswer": "CH₃CH₂OH",
+      "explanation": "Answer C. Ethanol (CH₃CH₂OH) forms strong intermolecular hydrogen bonds due to its −OH group, requiring significantly more energy to vaporize than CH₄ (London dispersion only) or CH₃OCH₃ / CH₃F (dipole-dipole and dispersion)."
+    },
+    {
+      "unit": 3,
+      "topicCode": "3.13",
+      "topicName": "3.13 Beer-Lambert Law",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A student records the absorbance at 635 nm of standard CuSO₄(aq) solutions in a 1.00 cm cuvette (data below). If an unknown CuSO₄(aq) solution yields an absorbance of 0.60, what is its concentration?",
+      "table": {
+        "headers": [
+          "[CuSO₄] (M)",
+          "0.10",
+          "0.20",
+          "0.30",
+          "0.40"
+        ],
+        "rows": [
+          [
+            "Absorbance (635 nm)",
+            "0.24",
+            "0.48",
+            "0.72",
+            "0.96"
+          ]
+        ]
+      },
+      "options": [
+        "0.22 M",
+        "0.25 M",
+        "0.28 M",
+        "0.35 M"
+      ],
+      "correctAnswer": "0.25 M",
+      "explanation": "Answer B. From Beer’s Law (A = εbc), the proportionality constant εb = 0.24 / 0.10 M = 2.4 M⁻¹. Therefore, c = 0.60 / 2.4 M⁻¹ = 0.25 M."
+    },
+    {
+      "unit": 3,
+      "topicCode": "3.4",
+      "topicName": "3.4 Ideal Gas Law",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "A 2.0 L rigid container holds 0.40 mol of He(g) and 0.60 mol of N₂(g) at 300 K.\n(a) Compare the average kinetic energy of the He atoms to that of the N₂ molecules. Justify your answer.\n(b) Calculate the partial pressure of He(g) in the container (R = 0.08206 L·atm·mol⁻¹·K⁻¹).",
+      "rubric": "(a) The average kinetic energies are equal because both gases are at the same temperature (300 K) (1 pt).\n(b) P(He) = nRT/V = (0.40 mol)(0.08206)(300 K) / 2.0 L = 4.9 atm (1 pt)."
+    },
+    {
+      "unit": 3,
+      "topicCode": "3.10",
+      "topicName": "3.10 Solubility",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "A student investigates the solubility and intermolecular forces of three liquids: pentane (C₅H₁₂), 1-butanol (C₄H₉OH), and water (H₂O).\n(a) List all types of intermolecular forces present in pure liquid 1-butanol.\n(b) Explain why 1-butanol is much more soluble in water than pentane is.\n(c) Chromatography is performed using a nonpolar stationary phase and a polar mobile phase. Predict which of pentane or 1-butanol will travel farther with the solvent front and justify your prediction.\n(d) At 298 K, pentane has a significantly higher vapor pressure than 1-butanol. Explain this observation in terms of intermolecular attractions.",
+      "rubric": "(a) London dispersion forces, dipole-dipole interactions, and hydrogen bonding (1 pt).\n(b) 1-Butanol can form favorable hydrogen bonds with water via its −OH group, whereas pentane is nonpolar and cannot overcome water’s strong hydrogen-bonding network (1 pt).\n(c) 1-Butanol will travel farther because it interacts more strongly with the polar mobile phase, while nonpolar pentane is retained more strongly by the nonpolar stationary phase (1 pt).\n(d) Pentane has weaker overall intermolecular forces (only dispersion), so a greater fraction of molecules have sufficient kinetic energy to escape into the gas phase at 298 K (1 pt)."
+    },
+    {
+      "unit": 4,
+      "topicCode": "4.4",
+      "topicName": "4.4 Physical and Chemical Changes",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A student investigates four changes involving pure substances or aqueous solutions, summarized in the table below. Which change is best classified as a chemical change, and why?",
+      "table": {
+        "headers": [
+          "Change",
+          "Experimental Observation"
+        ],
+        "rows": [
+          [
+            "I",
+            "Solid NaCl dissolves in water to form Na⁺(aq) and Cl⁻(aq)."
+          ],
+          [
+            "II",
+            "Liquid ethanol is heated until it boils; the vapor consists of intact C₂H₅OH molecules."
+          ],
+          [
+            "III",
+            "Solid I₂ is warmed and forms purple I₂(g); the gas consists of I₂ molecules."
+          ],
+          [
+            "IV",
+            "Colorless H₂O₂(aq) is mixed with a catalyst; bubbles of O₂(g) form and H₂O(l) remains."
+          ]
+        ]
+      },
+      "options": [
+        "Change I, because the ionic bonds in NaCl are broken and the substance is no longer present as a solid",
+        "Change II, because a liquid is converted into a gas with a different appearance and volume",
+        "Change III, because a solid is converted into a gas with a different color and density",
+        "Change IV, because the H₂O₂ molecules are converted into different substances, H₂O and O₂, with different formulas"
+      ],
+      "correctAnswer": "Change IV, because the H₂O₂ molecules are converted into different substances, H₂O and O₂, with different formulas",
+      "explanation": "Answer D. Change IV is correct because H₂O₂ is converted into new substances (H₂O and O₂), meaning bonds are broken and new bonds form. Change I is physical dissolution; Changes II and III are physical phase transitions."
+    },
+    {
+      "unit": 4,
+      "topicCode": "4.2",
+      "topicName": "4.2 Net Ionic Equations",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Equal volumes of 0.10 M AgNO₃(aq) and 0.10 M CaCl₂(aq) are mixed, forming a white precipitate. Which is the balanced net ionic equation for this reaction?",
+      "options": [
+        "2 AgNO₃(aq) + CaCl₂(aq) → 2 AgCl(s) + Ca(NO₃)₂(aq)",
+        "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)",
+        "Ca²⁺(aq) + 2 NO₃⁻(aq) → Ca(NO₃)₂(s)",
+        "2 Ag⁺(aq) + 2 Cl⁻(aq) + Ca²⁺(aq) + 2 NO₃⁻(aq) → 2 AgCl(s) + Ca²⁺(aq) + 2 NO₃⁻(aq)"
+      ],
+      "correctAnswer": "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)",
+      "explanation": "Answer B. Ca²⁺(aq) and NO₃⁻(aq) are spectator ions. Canceling spectators and reducing coefficients to lowest whole numbers gives Ag⁺(aq) + Cl⁻(aq) → AgCl(s)."
+    },
+    {
+      "unit": 4,
+      "topicCode": "4.3",
+      "topicName": "4.3 Representations of Reactions",
+      "difficulty": "hard",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "The particulate diagram below represents a mixture of N₂(g) and H₂(g) before reaction in a rigid container to form NH₃(g) via N₂(g) + 3 H₂(g) → 2 NH₃(g). If the reaction goes to completion, how many NH₃ molecules and how many unreacted reactant molecules remain?",
+      "diagram": "<svg viewBox=\"0 0 320 130\" class=\"w-full max-w-sm my-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-2\">\n                            <rect x=\"20\" y=\"15\" width=\"160\" height=\"100\" rx=\"8\" fill=\"none\" stroke=\"#c8bef0\" stroke-width=\"1.5\"/>\n                            <circle cx=\"48\" cy=\"40\" r=\"7\" fill=\"#818cf8\"/><circle cx=\"62\" cy=\"40\" r=\"7\" fill=\"#818cf8\"/>\n                            <circle cx=\"115\" cy=\"38\" r=\"7\" fill=\"#818cf8\"/><circle cx=\"129\" cy=\"38\" r=\"7\" fill=\"#818cf8\"/>\n                            <circle cx=\"52\" cy=\"82\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"60\" cy=\"82\" r=\"4\" fill=\"#e4e4e7\"/>\n                            <circle cx=\"95\" cy=\"70\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"103\" cy=\"70\" r=\"4\" fill=\"#e4e4e7\"/>\n                            <circle cx=\"140\" cy=\"72\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"148\" cy=\"72\" r=\"4\" fill=\"#e4e4e7\"/>\n                            <circle cx=\"85\" cy=\"98\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"93\" cy=\"98\" r=\"4\" fill=\"#e4e4e7\"/>\n                            <circle cx=\"135\" cy=\"96\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"143\" cy=\"96\" r=\"4\" fill=\"#e4e4e7\"/>\n                            <circle cx=\"205\" cy=\"45\" r=\"7\" fill=\"#818cf8\"/><circle cx=\"219\" cy=\"45\" r=\"7\" fill=\"#818cf8\"/><text x=\"234\" y=\"49\" fill=\"#d4d4d8\" font-size=\"11\" font-family=\"monospace\">= N₂</text>\n                            <circle cx=\"208\" cy=\"78\" r=\"4\" fill=\"#e4e4e7\"/><circle cx=\"216\" cy=\"78\" r=\"4\" fill=\"#e4e4e7\"/><text x=\"234\" y=\"82\" fill=\"#d4d4d8\" font-size=\"11\" font-family=\"monospace\">= H₂</text>\n                        </svg>",
+      "options": [
+        "2 NH₃ molecules and 1 unreacted N₂ molecule and 2 unreacted H₂ molecules",
+        "4 NH₃ molecules and 0 unreacted molecules",
+        "2 NH₃ molecules and 2 unreacted H₂ molecules",
+        "3 NH₃ molecules and 1 unreacted N₂ molecule"
+      ],
+      "correctAnswer": "2 NH₃ molecules and 1 unreacted N₂ molecule and 2 unreacted H₂ molecules",
+      "explanation": "Answer A. The box contains 2 N₂ molecules and 5 H₂ molecules. Consuming 1 N₂ requires 3 H₂ to form 2 NH₃ molecules, leaving 1 unreacted N₂ and 2 unreacted H₂ molecules (insufficient H₂ to react with the second N₂)."
+    },
+    {
+      "unit": 4,
+      "topicCode": "4.5",
+      "topicName": "4.5 Stoichiometry",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "A student mixes 50.0 mL of 0.20 M Pb(NO₃)₂(aq) with 50.0 mL of 0.20 M KI(aq) to produce a bright yellow precipitate of PbI₂(s).\n(a) Write the balanced net ionic equation for the reaction.\n(b) Identify the limiting reactant and calculate the maximum moles of PbI₂(s) that can form.",
+      "rubric": "(a) Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s) (1 pt).\n(b) Initial moles: 0.010 mol Pb²⁺ and 0.010 mol I⁻. Because 2 mol I⁻ are needed per 1 mol Pb²⁺, I⁻ is limiting and 0.0050 mol PbI₂(s) forms (1 pt)."
+    },
+    {
+      "unit": 4,
+      "topicCode": "4.6",
+      "topicName": "4.6 Introduction to Titration",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "A student standardizes an aqueous solution of potassium permanganate, KMnO₄(aq), by titrating a 0.268 g sample of pure sodium oxalate, Na₂C₂O₄ (molar mass = 134.0 g/mol), dissolved in dilute H₂SO₄(aq). The balanced net ionic equation is:\n2 MnO₄⁻(aq) + 5 C₂O₄²⁻(aq) + 16 H⁺(aq) → 2 Mn²⁺(aq) + 10 CO₂(g) + 8 H₂O(l)\n(a) Determine the oxidation number of carbon in C₂O₄²⁻ and identify the species that is oxidized.\n(b) Calculate the moles of C₂O₄²⁻ in the 0.268 g sample of Na₂C₂O₄.\n(c) If 16.00 mL of KMnO₄(aq) is required to reach the faint pink endpoint, calculate the molarity of the KMnO₄(aq) solution.\n(d) Suppose an air bubble was trapped in the buret tip before starting the titration and escaped into the flask during the titration. Would the calculated molarity of KMnO₄(aq) be higher than, lower than, or equal to the true molarity? Justify your answer.",
+      "rubric": "(a) Oxidation number of C is +3; C₂O₄²⁻ is oxidized (to CO₂ where C is +4) (1 pt).\n(b) 0.268 g / 134.0 g/mol = 0.00200 mol C₂O₄²⁻ (1 pt).\n(c) Moles MnO₄⁻ = 0.00200 mol × (2/5) = 0.000800 mol. Molarity = 0.000800 mol / 0.01600 L = 0.0500 M (1 pt).\n(d) Lower than the true molarity, because the recorded buret volume is artificially larger than the true volume delivered, increasing the denominator in M = mol / V (1 pt)."
+    },
+    {
+      "unit": 5,
+      "topicCode": "5.2",
+      "topicName": "5.2 Introduction to Rate Law",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Initial rate data for the reaction 2 NO(g) + Cl₂(g) → 2 NOCl(g) at 298 K are recorded in the table below. What is the experimental rate law?",
+      "table": {
+        "headers": [
+          "Trial",
+          "[NO]₀ (M)",
+          "[Cl₂]₀ (M)",
+          "Initial Rate (M·s⁻¹)"
+        ],
+        "rows": [
+          [
+            "1",
+            "0.10",
+            "0.10",
+            "1.8 × 10⁻²"
+          ],
+          [
+            "2",
+            "0.10",
+            "0.20",
+            "3.6 × 10⁻²"
+          ],
+          [
+            "3",
+            "0.20",
+            "0.20",
+            "1.44 × 10⁻¹"
+          ]
+        ]
+      },
+      "options": [
+        "Rate = k[NO][Cl₂]",
+        "Rate = k[NO]²[Cl₂]",
+        "Rate = k[NO][Cl₂]²",
+        "Rate = k[NO]²[Cl₂]²"
+      ],
+      "correctAnswer": "Rate = k[NO]²[Cl₂]",
+      "explanation": "Answer B. Comparing Trials 1 and 2, doubling [Cl₂] doubles the rate (first order in Cl₂). Comparing Trials 2 and 3, doubling [NO] quadruples the rate from 0.036 to 0.144 M·s⁻¹ (second order in NO)."
+    },
+    {
+      "unit": 5,
+      "topicCode": "5.3",
+      "topicName": "5.3 Concentration Changes Over Time",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A reaction is first order with respect to reactant X. If the initial concentration of X is 0.80 M and its half-life is 15 minutes, what will the concentration of X be after 45 minutes?",
+      "options": [
+        "0.40 M",
+        "0.20 M",
+        "0.10 M",
+        "0.050 M"
+      ],
+      "correctAnswer": "0.10 M",
+      "explanation": "Answer C. 45 minutes corresponds to 3 half-lives (45 / 15 = 3). After 3 half-lives, [X] = 0.80 M × (1/2)³ = 0.10 M."
+    },
+    {
+      "unit": 5,
+      "topicCode": "5.11",
+      "topicName": "5.11 Catalysis",
+      "difficulty": "easy",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "A catalyst is added to an exothermic reaction A + B → C.\n(a) Explain how the catalyst increases the rate of the reaction in terms of the collision model.\n(b) State what happens to the overall enthalpy change (ΔH°) of the reaction when the catalyst is added.",
+      "rubric": "(a) The catalyst provides an alternative reaction pathway with a lower activation energy (Eₐ), increasing the fraction of molecular collisions with energy ≥ Eₐ (1 pt).\n(b) ΔH° remains unchanged because enthalpy is a state function depending only on reactants and products (1 pt)."
+    },
+    {
+      "unit": 5,
+      "topicCode": "5.9",
+      "topicName": "5.9 Pre-Equilibrium Approximation",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "The reaction 2 NO(g) + Br₂(g) → 2 NOBr(g) is studied at 298 K. Doubling [NO] while holding [Br₂] constant quadruples the initial rate; doubling [Br₂] while holding [NO] constant doubles the initial rate.\n(a) Write the experimental rate law for the reaction.\n(b) State the units of the rate constant k if rate is measured in M·s⁻¹.\n(c) Consider the proposed mechanism:\nStep 1 (fast equilibrium): NO(g) + Br₂(g) ⇌ NOBr₂(g)\nStep 2 (slow): NOBr₂(g) + NO(g) → 2 NOBr(g)\nShow that this mechanism is consistent with the experimental rate law.\n(d) Identify any reaction intermediate in the mechanism.",
+      "rubric": "(a) Rate = k[NO]²[Br₂] (1 pt).\n(b) M⁻²·s⁻¹ (1 pt).\n(c) From Step 2, Rate = k₂[NOBr₂][NO]. Substituting [NOBr₂] = K₁[NO][Br₂] from Step 1 gives Rate = k₂K₁[NO]²[Br₂] = k[NO]²[Br₂] (1 pt).\n(d) NOBr₂(g) is the intermediate (1 pt)."
+    },
+    {
+      "unit": 6,
+      "topicCode": "6.4",
+      "topicName": "6.4 Heat Capacity and Calorimetry",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "When 50.0 mL of 1.0 M HCl(aq) is mixed with 50.0 mL of 1.0 M NaOH(aq) in a coffee-cup calorimeter, the temperature rises from 22.0°C to 28.8°C. Assuming a total solution mass of 100. g and specific heat capacity of 4.18 J/(g·°C), what is the approximate ΔH° for H⁺(aq) + OH⁻(aq) → H₂O(l)?",
+      "options": [
+        "−57 kJ/mol",
+        "+57 kJ/mol",
+        "−2.8 kJ/mol",
+        "−114 kJ/mol"
+      ],
+      "correctAnswer": "−57 kJ/mol",
+      "explanation": "Answer A. q_soln = (100. g)(4.18 J/g·°C)(6.8°C) = 2840 J = 2.84 kJ absorbed by solution, so q_rxn = −2.84 kJ for 0.050 mol H₂O formed. ΔH° = −2.84 kJ / 0.050 mol = −57 kJ/mol."
+    },
+    {
+      "unit": 6,
+      "topicCode": "6.7",
+      "topicName": "6.7 Bond Enthalpies",
+      "difficulty": "hard",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Using the average bond enthalpies in the table below, estimate ΔH° for the combustion of methane: CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(g).",
+      "table": {
+        "headers": [
+          "Bond",
+          "C−H",
+          "O=O",
+          "C=O (in CO₂)",
+          "O−H"
+        ],
+        "rows": [
+          [
+            "Average Bond Enthalpy (kJ/mol)",
+            "413",
+            "498",
+            "799",
+            "463"
+          ]
+        ]
+      },
+      "options": [
+        "−808 kJ/mol",
+        "+808 kJ/mol",
+        "−346 kJ/mol",
+        "−1,154 kJ/mol"
+      ],
+      "correctAnswer": "−808 kJ/mol",
+      "explanation": "Answer A. Bonds broken = 4(413) + 2(498) = 1652 + 996 = 2648 kJ. Bonds formed = 2(799) + 4(463) = 1598 + 1852 = 3450 kJ. ΔH° = 2648 − 3450 = −802 to −808 kJ/mol."
+    },
+    {
+      "unit": 6,
+      "topicCode": "6.9",
+      "topicName": "6.9 Hess's Law",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "Given the following thermochemical equations:\nC(s) + O₂(g) → CO₂(g)   ΔH° = −394 kJ/mol\nCO(g) + ½ O₂(g) → CO₂(g)   ΔH° = −283 kJ/mol\n(a) Use Hess’s Law to calculate ΔH° for C(s) + ½ O₂(g) → CO(g).\n(b) State whether the formation of CO(g) from C(s) and O₂(g) is endothermic or exothermic.",
+      "rubric": "(a) ΔH° = −394 kJ/mol − (−283 kJ/mol) = −111 kJ/mol (1 pt).\n(b) Exothermic, because ΔH° < 0 (1 pt)."
+    },
+    {
+      "unit": 6,
+      "topicCode": "6.3",
+      "topicName": "6.3 Heat Transfer and Thermal Equilibrium",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "A 25.0 g block of copper (c = 0.385 J·g⁻¹·°C⁻¹) at 95.0°C is placed into 50.0 g of water (c = 4.18 J·g⁻¹·°C⁻¹) at 20.0°C inside an insulated calorimeter.\n(a) Explain the direction of thermal energy transfer at the particle level when the copper is submerged in water.\n(b) Calculate the final equilibrium temperature of the copper-water system.\n(c) If the calorimeter lid was left off and some heat escaped to the surroundings, would the measured final temperature be higher or lower than your answer in part (b)?\n(d) Compare the magnitude of heat lost by the copper to the magnitude of heat gained by the water in an ideal insulated calorimeter.",
+      "rubric": "(a) Faster-moving Cu atoms collide with slower-moving H₂O molecules, transferring kinetic energy from Cu to H₂O until both reach equal average kinetic energy (temperature) (1 pt).\n(b) −(25.0)(0.385)(T_f − 95.0) = (50.0)(4.18)(T_f − 20.0) → 9.625(95.0 − T_f) = 209(T_f − 20.0) → T_f = 23.3°C (1 pt).\n(c) Lower, because heat lost to the air is not absorbed by the water (1 pt).\n(d) They are equal in magnitude and opposite in sign (q_Cu = −q_water) by conservation of energy (1 pt)."
+    },
+    {
+      "unit": 7,
+      "topicCode": "7.9",
+      "topicName": "7.9 Introduction to Le Châtelier's Principle",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "For the exothermic equilibrium 2 SO₂(g) + O₂(g) ⇌ 2 SO₃(g) (ΔH° = −198 kJ/mol), which change will increase the equilibrium yield of SO₃(g)?",
+      "options": [
+        "Increasing the temperature at constant pressure",
+        "Decreasing the volume of the reaction vessel at constant temperature",
+        "Adding a solid V₂O₅ catalyst",
+        "Adding inert He(g) at constant volume"
+      ],
+      "correctAnswer": "Decreasing the volume of the reaction vessel at constant temperature",
+      "explanation": "Answer B. Decreasing volume increases total pressure, shifting equilibrium toward the side with fewer moles of gas (2 mol SO₃ vs. 3 mol reactants). Increasing T shifts an exothermic reaction left; catalysts and inert gas at constant volume do not shift equilibrium."
+    },
+    {
+      "unit": 7,
+      "topicCode": "7.11",
+      "topicName": "7.11 Introduction to Solubility Equilibria",
+      "difficulty": "hard",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Based on the K_sp values at 298 K in the table below, which salt has the greatest molar solubility in pure water?",
+      "table": {
+        "headers": [
+          "Salt",
+          "Formula",
+          "K_sp at 298 K"
+        ],
+        "rows": [
+          [
+            "Silver chloride",
+            "AgCl",
+            "1.8 × 10⁻¹⁰"
+          ],
+          [
+            "Silver chromate",
+            "Ag₂CrO₄",
+            "1.1 × 10⁻¹²"
+          ],
+          [
+            "Barium sulfate",
+            "BaSO₄",
+            "1.1 × 10⁻¹⁰"
+          ],
+          [
+            "Lead(II) iodide",
+            "PbI₂",
+            "9.8 × 10⁻⁹"
+          ]
+        ]
+      },
+      "options": [
+        "AgCl",
+        "Ag₂CrO₄",
+        "BaSO₄",
+        "PbI₂"
+      ],
+      "correctAnswer": "PbI₂",
+      "explanation": "Answer D. For PbI₂, K_sp = 4s³ = 9.8 × 10⁻⁹ → s ≈ 1.3 × 10⁻³ M, which is larger than Ag₂CrO₄ (s ≈ 6.5 × 10⁻⁵ M), AgCl (s = 1.3 × 10⁻⁵ M), and BaSO₄ (s = 1.0 × 10⁻⁵ M)."
+    },
+    {
+      "unit": 7,
+      "topicCode": "7.12",
+      "topicName": "7.12 Common-Ion Effect",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "The solubility product constant K_sp of Ag₂CrO₄(s) at 25°C is 1.1 × 10⁻¹².\n(a) Write the equilibrium expression for K_sp of Ag₂CrO₄(s).\n(b) Explain how the molar solubility of Ag₂CrO₄ changes if it is dissolved in 0.10 M Na₂CrO₄(aq) instead of pure water.",
+      "rubric": "(a) K_sp = [Ag⁺]²[CrO₄²⁻] (1 pt).\n(b) Molar solubility decreases due to the common-ion effect: elevated [CrO₄²⁻] drives the dissolution equilibrium toward solid Ag₂CrO₄ (1 pt)."
+    },
+    {
+      "unit": 7,
+      "topicCode": "7.7",
+      "topicName": "7.7 Calculating Equilibrium Concentrations",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "At 700 K, the equilibrium constant K_c for CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g) is 5.10. Initially, 1.00 mol of CO(g) and 1.00 mol of H₂O(g) are placed in a 2.00 L rigid flask.\n(a) Calculate the initial concentrations of CO(g) and H₂O(g) and determine the value of the reaction quotient Q_c before any reaction occurs.\n(b) Set up an ICE table and calculate the equilibrium concentration of H₂(g).\n(c) Once equilibrium is reached, additional CO₂(g) is injected into the flask. Compare Q_c to K_c immediately after the injection and predict the direction of net reaction.\n(d) Explain why doubling the volume of the flask at constant temperature does not alter the equilibrium amounts of any species.",
+      "rubric": "(a) [CO]₀ = [H₂O]₀ = 0.500 M; Q_c = 0 (1 pt).\n(b) x² / (0.500 − x)² = 5.10 → x / (0.500 − x) = 2.258 → x = [H₂]_eq = 0.347 M (1 pt).\n(c) Q_c > K_c immediately after adding CO₂, so the reverse reaction proceeds to re-establish equilibrium (1 pt).\n(d) There are 2 moles of gas on both sides of the balanced equation, so Q_c remains equal to K_c when volume changes (1 pt)."
+    },
+    {
+      "unit": 8,
+      "topicCode": "8.9",
+      "topicName": "8.9 Henderson-Hasselbalch Equation",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A buffer solution is prepared by mixing 0.25 mol of HF (K_a = 6.8 × 10⁻⁴, pK_a = 3.17) and 0.25 mol of NaF in 1.0 L of solution. What is the pH of this buffer after adding 0.050 mol of solid NaOH?",
+      "options": [
+        "3.00",
+        "3.17",
+        "3.35",
+        "7.00"
+      ],
+      "correctAnswer": "3.35",
+      "explanation": "Answer C. Added OH⁻ converts 0.050 mol HF into F⁻, leaving 0.20 mol HF and 0.30 mol F⁻. By Henderson-Hasselbalch: pH = 3.17 + log(0.30 / 0.20) = 3.17 + 0.18 = 3.35."
+    },
+    {
+      "unit": 8,
+      "topicCode": "8.5",
+      "topicName": "8.5 Acid-Base Titrations",
+      "difficulty": "hard",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "The titration curve below shows the pH of 25.0 mL of a weak monoprotic acid HA as 0.100 M NaOH(aq) is added. Based on the curve, what is the approximate pK_a of acid HA?",
+      "diagram": "<svg viewBox=\"0 0 380 165\" class=\"w-full max-w-md my-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-2\">\n                            <line x1=\"45\" y1=\"135\" x2=\"350\" y2=\"135\" stroke=\"#71717a\" stroke-width=\"1.5\"/>\n                            <line x1=\"45\" y1=\"15\" x2=\"45\" y2=\"135\" stroke=\"#71717a\" stroke-width=\"1.5\"/>\n                            <text x=\"195\" y=\"157\" fill=\"#a1a1aa\" font-size=\"10\" text-anchor=\"middle\" font-family=\"monospace\">Volume of 0.100 M NaOH Added (mL)</text>\n                            <text x=\"16\" y=\"75\" fill=\"#a1a1aa\" font-size=\"10\" text-anchor=\"middle\" transform=\"rotate(-90 16 75)\" font-family=\"monospace\">pH</text>\n                            <text x=\"38\" y=\"135\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"end\">2</text>\n                            <text x=\"38\" y=\"100\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"end\">5</text>\n                            <text x=\"38\" y=\"65\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"end\">8</text>\n                            <text x=\"38\" y=\"25\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"end\">12</text>\n                            <text x=\"125\" y=\"147\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"middle\">10</text>\n                            <text x=\"205\" y=\"147\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"middle\">20</text>\n                            <text x=\"285\" y=\"147\" fill=\"#a1a1aa\" font-size=\"9\" text-anchor=\"middle\">30</text>\n                            <path d=\"M 45 124 Q 80 105 125 102 T 195 92 Q 205 60 215 30 Q 250 24 340 22\" fill=\"none\" stroke=\"#c8bef0\" stroke-width=\"2.5\"/>\n                            <circle cx=\"205\" cy=\"60\" r=\"3.5\" fill=\"#34d399\"/>\n                            <text x=\"215\" y=\"63\" fill=\"#34d399\" font-size=\"9\" font-family=\"monospace\">Equiv. pt (20.0 mL)</text>\n                        </svg>",
+      "options": [
+        "2.9",
+        "4.8",
+        "8.7",
+        "12.0"
+      ],
+      "correctAnswer": "4.8",
+      "explanation": "Answer B. The equivalence point occurs at 20.0 mL NaOH, so the half-equivalence point is at 10.0 mL NaOH, where pH = pK_a ≈ 4.8."
+    },
+    {
+      "unit": 8,
+      "topicCode": "8.7",
+      "topicName": "8.7 pH and pKa",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "A 25.0 mL sample of 0.100 M HNO₂(aq) (pK_a = 3.35) is titrated with 0.100 M KOH(aq).\n(a) State the pH of the solution after 12.5 mL of KOH(aq) has been added.\n(b) Predict whether the pH at the equivalence point (25.0 mL KOH added) is less than 7, equal to 7, or greater than 7. Justify with a net ionic equation.",
+      "rubric": "(a) At the half-equivalence point (12.5 mL), [HNO₂] = [NO₂⁻], so pH = pK_a = 3.35 (1 pt).\n(b) Greater than 7, because the conjugate base NO₂⁻ hydrolyzes water: NO₂⁻(aq) + H₂O(l) ⇌ HNO₂(aq) + OH⁻(aq) (1 pt)."
+    },
+    {
+      "unit": 8,
+      "topicCode": "8.10",
+      "topicName": "8.10 Buffer Capacity",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "A student prepares a buffer using propanoic acid, HC₃H₅O₂ (K_a = 1.3 × 10⁻⁵), and sodium propanoate, NaC₃H₅O₂.\n(a) Write the net ionic equation showing how this buffer resists a large decrease in pH when a small amount of HCl(aq) is added.\n(b) Calculate the pH of a solution containing 0.40 M HC₃H₅O₂ and 0.20 M NaC₃H₅O₂.\n(c) Compare the buffer capacity of Solution X (0.40 M HC₃H₅O₂ / 0.20 M NaC₃H₅O₂) to Solution Y (0.040 M HC₃H₅O₂ / 0.020 M NaC₃H₅O₂) and explain the difference.\n(d) Identify an indicator suitable for detecting the equivalence point when 0.10 M HC₃H₅O₂ is titrated with 0.10 M NaOH (methyl red pK_in = 5.0 or phenolphthalein pK_in = 9.3). Justify your choice.",
+      "rubric": "(a) C₃H₅O₂⁻(aq) + H⁺(aq) → HC₃H₅O₂(aq) (1 pt).\n(b) pK_a = −log(1.3 × 10⁻⁵) = 4.89; pH = 4.89 + log(0.20/0.40) = 4.59 (1 pt).\n(c) Solution X has 10× greater buffer capacity because it has 10× higher concentrations of weak acid and conjugate base to neutralize added OH⁻ or H⁺ (1 pt).\n(d) Phenolphthalein (pK_in = 9.3), because the equivalence point of a weak acid–strong base titration occurs at a basic pH (~8.5–9) (1 pt)."
+    },
+    {
+      "unit": 9,
+      "topicCode": "9.8",
+      "topicName": "9.8 Galvanic (Voltaic) and Electrolytic Cells",
+      "difficulty": "easy",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "Based on the standard reduction potentials in the table below, what is the standard cell potential E°_cell for a galvanic cell constructed from Zn(s) | Zn²⁺(aq) and Cu(s) | Cu²⁺(aq) at 298 K, and which electrode is the anode?",
+      "table": {
+        "headers": [
+          "Half-Reaction",
+          "E°_red (V)"
+        ],
+        "rows": [
+          [
+            "Cu²⁺(aq) + 2 e⁻ → Cu(s)",
+            "+0.34"
+          ],
+          [
+            "Zn²⁺(aq) + 2 e⁻ → Zn(s)",
+            "−0.76"
+          ]
+        ]
+      },
+      "options": [
+        "E°_cell = +1.10 V; Zn(s) is the anode",
+        "E°_cell = +1.10 V; Cu(s) is the anode",
+        "E°_cell = −0.42 V; Zn(s) is the anode",
+        "E°_cell = +0.42 V; Cu(s) is the anode"
+      ],
+      "correctAnswer": "E°_cell = +1.10 V; Zn(s) is the anode",
+      "explanation": "Answer A. Cu²⁺ has the higher reduction potential (+0.34 V) and is reduced at the cathode, while Zn is oxidized at the anode. E°_cell = E°_cathode − E°_anode = 0.34 V − (−0.76 V) = +1.10 V."
+    },
+    {
+      "unit": 9,
+      "topicCode": "9.3",
+      "topicName": "9.3 Gibbs Free Energy and Thermodynamic Favorability",
+      "difficulty": "medium",
+      "type": "mcq",
+      "points": 1,
+      "prompt": "A chemical reaction has ΔH° > 0 and ΔS° > 0. Under what temperature condition is this reaction thermodynamically favorable (ΔG° < 0)?",
+      "options": [
+        "At all temperatures",
+        "At no temperature",
+        "Only at relatively high temperatures where TΔS° > ΔH°",
+        "Only at relatively low temperatures where TΔS° < ΔH°"
+      ],
+      "correctAnswer": "Only at relatively high temperatures where TΔS° > ΔH°",
+      "explanation": "Answer C. Since ΔG° = ΔH° − TΔS°, when both ΔH° and ΔS° are positive, ΔG° becomes negative only at high T where the favorable −TΔS° term outweighs ΔH°."
+    },
+    {
+      "unit": 9,
+      "topicCode": "9.11",
+      "topicName": "9.11 Electrolysis and Faraday’s Law",
+      "difficulty": "medium",
+      "type": "frq_short",
+      "points": 2,
+      "prompt": "A current of 2.50 A is passed through an aqueous solution of CuSO₄(aq) for 1930 seconds (F = 96,485 C/mol e⁻).\n(a) Calculate the moles of electrons passed through the electrolytic cell.\n(b) Calculate the mass of solid copper (molar mass = 63.55 g/mol) plated onto the cathode.",
+      "rubric": "(a) Q = I·t = (2.50 A)(1930 s) = 4825 C; mol e⁻ = 4825 C / 96485 C/mol = 0.0500 mol e⁻ (1 pt).\n(b) Since Cu²⁺ + 2 e⁻ → Cu, mol Cu = 0.0250 mol; mass Cu = 0.0250 mol × 63.55 g/mol = 1.59 g (1 pt)."
+    },
+    {
+      "unit": 9,
+      "topicCode": "9.10",
+      "topicName": "9.10 Cell Potential Under Nonstandard Conditions",
+      "difficulty": "hard",
+      "type": "frq_long",
+      "points": 4,
+      "prompt": "Consider the galvanic cell represented by: Al(s) | Al³⁺(aq, 1.0 M) || Ag⁺(aq, 1.0 M) | Ag(s) at 298 K.\nGiven: Al³⁺(aq) + 3 e⁻ → Al(s) (E° = −1.66 V) and Ag⁺(aq) + e⁻ → Ag(s) (E° = +0.80 V).\n(a) Write the balanced net ionic equation for the spontaneous cell reaction.\n(b) Calculate E°_cell and ΔG° (in kJ/mol_rxn) for the reaction.\n(c) Indicate the direction of electron flow in the external wire and the direction of nitrate ion (NO₃⁻) migration from the salt bridge.\n(d) If the concentration of Ag⁺(aq) is decreased to 0.010 M while [Al³⁺] remains 1.0 M, predict whether E_cell will be greater than, less than, or equal to E°_cell. Justify your answer using Q and the Nernst equation.",
+      "rubric": "(a) Al(s) + 3 Ag⁺(aq) → Al³⁺(aq) + 3 Ag(s) (1 pt).\n(b) E°_cell = 0.80 − (−1.66) = +2.46 V; ΔG° = −nFE° = −(3)(96485)(2.46) / 1000 = −712 kJ/mol_rxn (1 pt).\n(c) Electrons flow from the Al anode to the Ag cathode; NO₃⁻ anions migrate toward the Al anode half-cell to balance accumulating Al³⁺ charge (1 pt).\n(d) Less than E°_cell, because decreasing [Ag⁺] increases Q = [Al³⁺]/[Ag⁺]³ > 1, making the −(RT/nF)lnQ term negative (1 pt)."
+    }
+  ]
+}
