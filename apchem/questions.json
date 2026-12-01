@@ -700,10 +700,7 @@
       "points": 4,
       "prompt": "Consider the galvanic cell represented by: Al(s) | Al³⁺(aq, 1.0 M) || Ag⁺(aq, 1.0 M) | Ag(s) at 298 K.\nGiven: Al³⁺(aq) + 3 e⁻ → Al(s) (E° = −1.66 V) and Ag⁺(aq) + e⁻ → Ag(s) (E° = +0.80 V).\n(a) Write the balanced net ionic equation for the spontaneous cell reaction.\n(b) Calculate E°_cell and ΔG° (in kJ/mol_rxn) for the reaction.\n(c) Indicate the direction of electron flow in the external wire and the direction of nitrate ion (NO₃⁻) migration from the salt bridge.\n(d) If the concentration of Ag⁺(aq) is decreased to 0.010 M while [Al³⁺] remains 1.0 M, predict whether E_cell will be greater than, less than, or equal to E°_cell. Justify your answer using Q and the Nernst equation.",
       "rubric": "(a) Al(s) + 3 Ag⁺(aq) → Al³⁺(aq) + 3 Ag(s) (1 pt).\n(b) E°_cell = 0.80 − (−1.66) = +2.46 V; ΔG° = −nFE° = −(3)(96485)(2.46) / 1000 = −712 kJ/mol_rxn (1 pt).\n(c) Electrons flow from the Al anode to the Ag cathode; NO₃⁻ anions migrate toward the Al anode half-cell to balance accumulating Al³⁺ charge (1 pt).\n(d) Less than E°_cell, because decreasing [Ag⁺] increases Q = [Al³⁺]/[Ag⁺]³ > 1, making the −(RT/nF)lnQ term negative (1 pt)."
-    }
-  ]
-}
-[
+    },
   {
     "unit": 5,
     "topicCode": "5.1",
@@ -812,3 +809,4 @@
     "explanation": "Answer C. 45 minutes corresponds to 3 half-lives (45 / 15 = 3). After 3 half-lives, [X] = 0.80 M × (1/2)³ = 0.10 M."
   }
 ]
+}
