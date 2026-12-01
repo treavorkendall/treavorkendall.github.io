@@ -1327,7 +1327,9 @@
             const navLbl = document.getElementById('bank-status-label');
 
             try {
-                const res = await fetch(url, { cache: 'no-cache' });
+                // Append cache-busting timestamp so GitHub Pages CDN always serves the newest questions.json
+                const fetchUrl = url.includes('?') ? `${url}&t=${Date.now()}` : `${url}?t=${Date.now()}`;
+                const res = await fetch(fetchUrl, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
                 const items = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
@@ -1449,8 +1451,16 @@
         }
 
         function normalizePromptKey(promptStr) {
+            const subSupMap = {
+                '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+                '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+                '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+                '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+                '⁺': '+', '⁻': '-'
+            };
             return String(promptStr || '')
                 .replace(/<[^>]*>/g, '')
+                .replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, ch => subSupMap[ch] || ch)
                 .replace(/\s+/g, ' ')
                 .trim()
                 .toLowerCase();
