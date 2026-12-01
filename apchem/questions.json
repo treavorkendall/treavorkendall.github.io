@@ -808,5 +808,92 @@
     "correctAnswer": "0.10 M",
     "explanation": "Answer C. 45 minutes corresponds to 3 half-lives (45 / 15 = 3). After 3 half-lives, [X] = 0.80 M × (1/2)³ = 0.10 M."
   }
+    [
+  {
+    "unit": 4,
+    "topicCode": "4.1",
+    "topicName": "4.1",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "A student observes a sample of a solid substance being added to a beaker of water. Which of the following observations would best support the claim that a chemical reaction occurred?",
+    "options": [
+      "The solid disappears and the solution remains clear.",
+      "The temperature of the system increases by 15&deg;C without external heating.",
+      "The solid floats on the surface of the water.",
+      "The water changes from a liquid to a gas at 100&deg;C."
+    ],
+    "correctAnswer": "The temperature of the system increases by 15&deg;C without external heating.",
+    "explanation": "A significant temperature change without external heating (exothermic or endothermic) indicates a change in chemical energy and the formation of new bonds, which is a hallmark of a chemical reaction. Options A and C describe physical dissolution and density-related behavior, respectively. Option D describes a physical phase change (boiling) which occurs at a specific temperature but does not necessarily involve a chemical reaction with the water itself."
+  },
+  {
+    "unit": 4,
+    "topicCode": "4.2",
+    "topicName": "4.2",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "A solution of barium chloride, BaCl<sub>2</sub>(<i>aq</i>), is added to a solution of sodium sulfate, Na<sub>2</sub>SO<sub>4</sub>(<i>aq</i>). Which of the following is the correct net ionic equation for the reaction that occurs?",
+    "options": [
+      "Ba<sup>2+</sup>(<i>aq</i>) + SO<sub>4</sub><sup>2&minus;</sup>(<i>aq</i>) &rarr; BaSO<sub>4</sub>(<i>s</i>)",
+      "Ba<sup>2+</sup>(<i>aq</i>) + 2 Cl<sup>&minus;</sup>(<i>aq</i>) + 2 Na<sup>+</sup>(<i>aq</i>) + SO<sub>4</sub><sup>2&minus;</sup>(<i>aq</i>) &rarr; BaSO<sub>4</sub>(<i>s</i>) + 2 Na<sup>+</sup>(<i>aq</i>) + 2 Cl<sup>&minus;</sup>(<i>aq</i>)",
+      "Na<sup>+</sup>(<i>aq</i>) + Cl<sup>&minus;</sup>(<i>aq</i>) &rarr; NaCl(<i>s</i>)",
+      "BaCl<sub>2</sub>(<i>aq</i>) + Na<sub>2</sub>SO<sub>4</sub>(<i>aq</i>) &rarr; BaSO<sub>4</sub>(<i>s</i>) + 2 NaCl(<i>aq</i>)"
+    ],
+    "correctAnswer": "Ba<sup>2+</sup>(<i>aq</i>) + SO<sub>4</sub><sup>2&minus;</sup>(<i>aq</i>) &rarr; BaSO<sub>4</sub>(<i>s</i>)",
+    "explanation": "The net ionic equation includes only the species participating in the formation of the precipitate. Barium ions and sulfate ions react to form insoluble barium sulfate. Sodium and chloride ions remain in solution as spectator ions and are omitted from the net ionic equation. Option B is a complete ionic equation. Option D is a molecular equation. Option C is incorrect because sodium chloride is soluble and does not precipitate."
+  },
+  {
+    "unit": 4,
+    "topicCode": "4.3",
+    "topicName": "4.3",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "The reaction between nitrogen gas and hydrogen gas to form ammonia is represented by the equation N<sub>2</sub>(<i>g</i>) + 3 H<sub>2</sub>(<i>g</i>) &rarr; 2 NH<sub>3</sub>(<i>g</i>). If a particulate diagram of the reactant mixture shows 2 molecules of N<sub>2</sub> and 9 molecules of H<sub>2</sub>, how many molecules of NH<sub>3</sub> are produced and which reactant is in excess?",
+    "options": [
+      "4 molecules of NH<sub>3</sub> are produced; H<sub>2</sub> is in excess.",
+      "6 molecules of NH<sub>3</sub> are produced; N<sub>2</sub> is in excess.",
+      "4 molecules of NH<sub>3</sub> are produced; N<sub>2</sub> is in excess.",
+      "5 molecules of NH<sub>3</sub> are produced; neither is in excess."
+    ],
+    "correctAnswer": "4 molecules of NH<sub>3</sub> are produced; H<sub>2</sub> is in excess.",
+    "explanation": "According to the stoichiometry, 1 mole of N<sub>2</sub> reacts with 3 moles of H<sub>2</sub>. Thus, 2 molecules of N<sub>2</sub> require 6 molecules of H<sub>2</sub>. Since 9 molecules of H<sub>2</sub> are present, H<sub>2</sub> is in excess (9 - 6 = 3 molecules remaining). The 2 molecules of N<sub>2</sub> are the limiting reactant and will produce 2 &times; 2 = 4 molecules of NH<sub>3</sub>."
+  },
+  {
+    "unit": 4,
+    "topicCode": "4.4",
+    "topicName": "4.4",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "Which of the following identifies a process that involves a chemical change and provides the correct justification?",
+    "options": [
+      "Dissolving sugar in water, because the sugar molecules are distributed throughout the liquid.",
+      "Filtering a mixture of sand and water, because the components are separated by size.",
+      "Electrolysis of water, because the H&minus;O bonds in water molecules are broken and new H&minus;H and O&minus;O bonds are formed.",
+      "Melting ice, because the H<sub>2</sub>O molecules gain kinetic energy and move more freely."
+    ],
+    "correctAnswer": "Electrolysis of water, because the H&minus;O bonds in water molecules are broken and new H&minus;H and O&minus;O bonds are formed.",
+    "explanation": "Chemical changes involve the breaking and forming of chemical bonds to create new substances. Electrolysis decomposes water into hydrogen and oxygen gases, involving the breaking of covalent H-O bonds and formation of H-H and O-O bonds. Dissolving sugar (A) and melting ice (D) are physical changes because the identity of the molecules remains the same. Filtration (B) is a physical separation technique."
+  },
+  {
+    "unit": 4,
+    "topicCode": "4.5",
+    "topicName": "4.5",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "Based on the balanced equation C<sub>3</sub>H<sub>8</sub>(<i>g</i>) + 5 O<sub>2</sub>(<i>g</i>) &rarr; 3 CO<sub>2</sub>(<i>g</i>) + 4 H<sub>2</sub>O(<i>g</i>), what is the maximum mass of CO<sub>2</sub> (molar mass 44.0 g/mol) that can be produced from the combustion of 22.0 g of C<sub>3</sub>H<sub>8</sub> (molar mass 44.1 g/mol) in excess oxygen?",
+    "options": [
+      "22.0 g",
+      "44.0 g",
+      "66.0 g",
+      "132 g"
+    ],
+    "correctAnswer": "66.0 g",
+    "explanation": "First, find the moles of C<sub>3</sub>H<sub>8</sub>: 22.0 g / 44.1 g/mol ≈ 0.500 mol. Using the stoichiometric ratio (3 mol CO<sub>2</sub> / 1 mol C<sub>3</sub>H<sub>8</sub>), the moles of CO<sub>2</sub> produced = 0.500 mol % 3 = 1.50 mol. Finally, convert moles to mass: 1.50 mol % 44.0 g/mol = 66.0 g. Option A is the starting mass. Option B is the mass if the ratio was 1:1. Option D is calculated using incorrect stoichiometry."
+  }
+
 ]
 }
