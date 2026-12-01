@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP Chem Check-Ins — Quiz & Exit Ticket Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Newsreader (editorial serif) + Inter (clean UI sans) + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#141218',
+                        surface: '#1d1b22',
+                        surfaceHover: '#25222c',
+                        borderSubtle: '#2e2b36',
+                        lavender: {
+                            DEFAULT: '#c8bef0',
+                            hover: '#d5cdf5',
+                            muted: '#a498d4',
+                            dark: '#191624'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #141218;
+            color: #e6e3ec;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #141218; }
+        ::-webkit-scrollbar-thumb { background: #2e2b36; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #433e4f; }
+
+        .chem-formula sub, .chem-formula sup {
+            font-size: 0.72em;
+            line-height: 0;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide {
+            animation: fadeSlide 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-lavender selection:text-canvas">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Centered Container -->
+    <div class="w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-9 flex-1 flex flex-col">
+
+        <!-- Header Bar -->
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-borderSubtle">
+            <div>
+                <h1 class="font-serif text-3xl sm:text-[34px] font-normal tracking-tight text-lavender leading-tight">
+                    AP Chem check-ins
+                </h1>
+                <p class="text-sm text-zinc-400 mt-1">
+                    Build a quiz or exit ticket, review &amp; edit questions, share a student link, and view live results.
+                </p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center gap-5 sm:gap-6 text-sm font-medium shrink-0" aria-label="Primary Views">
+                <button id="tab-btn-build" onclick="switchTab('build')"
+                    class="pb-2.5 border-b-2 border-lavender text-white transition-colors cursor-pointer">
+                    Build
+                </button>
+                <button id="tab-btn-student" onclick="switchTab('student')"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>Student view</span>
+                    <span id="tab-q-count-pill" class="px-1.5 py-0.5 rounded bg-surfaceHover text-[11px] font-mono text-zinc-300">5</span>
+                </button>
+                <button id="tab-btn-results" onclick="switchTab('results')"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <span>Results</span>
+                    <span id="tab-res-count-pill" class="px-1.5 py-0.5 rounded bg-surfaceHover text-[11px] font-mono text-zinc-300">0</span>
+                </button>
+                <button onclick="openShareModal()"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-lavender transition-colors flex items-center gap-1.5 cursor-pointer"
+                    title="Create a shareable link or download standalone file for students">
+                    <span>Share link</span>
+                    <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="openAiSettingsModal()"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-lavender transition-colors flex items-center gap-1.5 cursor-pointer"
+                    title="Configure optional Gemini API key for live AI question generation">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                    <span id="ai-key-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- Optional Gemini API Key Modal (Saved only in Teacher's local browser) -->
+        <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-surface rounded-2xl max-w-md w-full p-6 border border-borderSubtle shadow-2xl animate-fade-slide">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-lavender/15 text-lavender border border-lavender/30">
+                            Optional AI Generator
+                        </span>
+                        <h3 class="font-serif text-2xl text-white mt-2">Gemini API Key</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                            Add a free Google AI Studio Gemini API key to generate brand-new AP Chemistry questions on demand when hosted on GitHub Pages. Your key is stored <strong class="text-zinc-200">only in your browser</strong> and is never included in student links.
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeAiSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surfaceHover cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4">
+                    <label for="gemini-api-key-input" class="block text-xs font-semibold text-zinc-300 mb-1.5">Gemini API Key</label>
+                    <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..."
+                        class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-zinc-600 focus:border-lavender focus:outline-none">
+                    <p class="text-[11px] text-zinc-500 mt-1.5">
+                        Leave blank to use the built-in 9-unit AP Chemistry CED question bank offline.
+                    </p>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-borderSubtle flex items-center justify-between gap-2">
+                    <button type="button" onclick="clearGeminiApiKey()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 cursor-pointer">
+                        Remove Key
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeAiSettingsModal()"
+                            class="px-3.5 py-2 rounded-xl bg-canvas border border-borderSubtle text-zinc-300 text-xs font-medium cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="saveGeminiApiKey()"
+                            class="px-4 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold cursor-pointer">
+                            Save Key
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Share Link & Student File Modal -->
+        <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-surface rounded-2xl max-w-xl w-full p-6 border border-borderSubtle shadow-2xl animate-fade-slide">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-lavender/15 text-lavender border border-lavender/30">
+                            Share Active Assessment
+                        </span>
+                        <h3 id="share-modal-title" class="font-serif text-2xl text-white mt-2">
+                            Unit 4: Chemical Reactions — Quiz
+                        </h3>
+                        <p id="share-modal-meta" class="text-xs text-zinc-400 mt-1">
+                            5 questions • Ready for students
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeShareModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surfaceHover cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Sandbox / Blob Notice (shown automatically if running in preview frame) -->
+                <div id="share-sandbox-notice" class="hidden mt-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                    <div class="font-semibold text-amber-300 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        <span>Preview Frame Detected (blob URL)</span>
+                    </div>
+                    <p class="mt-1 text-amber-200/90">
+                        You are currently viewing this app in a temporary browser preview. Once you host this HTML file on <strong>GitHub Pages</strong> (as <code class="font-mono">index.html</code>), the link below will start with <code class="font-mono">https://</code> and open directly on student devices. Or use <strong>Download Standalone .html File</strong> below to attach directly in Google Classroom / Canvas right now.
+                    </p>
+                </div>
+
+                <!-- Shareable URL Box -->
+                <div class="mt-5">
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">
+                        Direct Student Link (opens Student View with your exact questions)
+                    </label>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input id="share-link-input" type="text" readonly
+                            class="flex-1 rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 font-mono text-xs text-zinc-300 focus:border-lavender focus:outline-none">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyShareLink()"
+                                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copy link</span>
+                            </button>
+                            <button type="button" onclick="testShareLinkInPlace()"
+                                class="px-3.5 py-2.5 rounded-xl bg-canvas hover:bg-surfaceHover border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                title="Preview what students see when opening this link">
+                                <i data-lucide="play" class="w-3.5 h-3.5 text-lavender"></i>
+                                <span>Test</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Standalone File Alternative -->
+                <div class="mt-5 pt-4 border-t border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-zinc-400">
+                        Need an offline file for LMS upload (Canvas / Google Classroom)?
+                    </div>
+                    <button type="button" onclick="downloadStandaloneStudentFile()"
+                        class="px-3.5 py-2 rounded-xl bg-canvas hover:bg-surfaceHover border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-lavender"></i>
+                        <span>Download Standalone .html File</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 1: BUILD & EDIT DRAFT WORKSPACE
+             ===================================================================== -->
+        <main id="view-build" class="py-7 space-y-8 animate-fade-slide">
+
+            <!-- STEP 1: UNITS -->
+            <section aria-labelledby="step-units-heading">
+                <div class="flex items-baseline justify-between mb-3.5">
+                    <h2 id="step-units-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
+                        <span class="font-mono text-xs text-zinc-500">1</span>
+                        <span>Units</span>
+                    </h2>
+                    <div class="flex items-center gap-3 text-xs text-zinc-400">
+                        <button type="button" onclick="selectAllUnits()" class="hover:text-lavender transition-colors cursor-pointer">Select all</button>
+                        <span>&middot;</span>
+                        <span>Pick one or more</span>
+                    </div>
+                </div>
+
+                <!-- 9 Unit Cards Grid -->
+                <div id="units-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2.5">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </section>
+
+            <hr class="border-borderSubtle">
+
+            <!-- STEP 2: TOPICS -->
+            <section aria-labelledby="step-topics-heading">
+                <div class="flex items-baseline justify-between mb-4">
+                    <h2 id="step-topics-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
+                        <span class="font-mono text-xs text-zinc-500">2</span>
+                        <span>Topics</span>
+                    </h2>
+                    <span id="topics-selected-counter" class="text-xs font-mono text-zinc-400">9 selected</span>
+                </div>
+
+                <!-- Selected Units' Topic Checkboxes -->
+                <div id="topics-container" class="space-y-6">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </section>
+
+            <hr class="border-borderSubtle">
+
+            <!-- STEP 3: FORMAT & NOTES -->
+            <section aria-labelledby="step-format-heading" class="space-y-6">
+                <h2 id="step-format-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
+                    <span class="font-mono text-xs text-zinc-500">3</span>
+                    <span>Format</span>
+                </h2>
+
+                <!-- 3-Column Format Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+
+                    <!-- Col 1: Use as -->
+                    <div class="md:col-span-4">
+                        <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Use as</label>
+                        <div class="inline-flex rounded-lg border border-borderSubtle bg-surface p-0.5">
+                            <button type="button" id="btn-mode-quiz" onclick="setAssessmentMode('Quiz')"
+                                class="px-4 py-2 rounded-md text-xs font-semibold bg-lavender text-canvas transition-colors cursor-pointer">
+                                Quiz
+                            </button>
+                            <button type="button" id="btn-mode-exit" onclick="setAssessmentMode('Exit ticket')"
+                                class="px-4 py-2 rounded-md text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer">
+                                Exit ticket
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Col 2: Number of questions -->
+                    <div class="md:col-span-3">
+                        <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Number of questions</label>
+                        <div class="inline-flex items-center rounded-lg border border-borderSubtle bg-surface">
+                            <button type="button" onclick="adjustQuestionCount(-1)" aria-label="Decrease questions"
+                                class="w-10 h-9 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-surfaceHover rounded-l-lg transition-colors cursor-pointer">
+                                &minus;
+                            </button>
+                            <span id="question-count-display" class="w-11 text-center font-mono text-sm font-semibold text-white">5</span>
+                            <button type="button" onclick="adjustQuestionCount(1)" aria-label="Increase questions"
+                                class="w-10 h-9 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-surfaceHover rounded-r-lg transition-colors cursor-pointer">
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Col 3: Question types -->
+                    <div class="md:col-span-5">
+                        <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Question types</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="btn-type-mcq" onclick="toggleQuestionType('mcq')"
+                                class="px-3.5 py-2 rounded-full text-xs font-medium border border-lavender bg-lavender/15 text-lavender transition-all cursor-pointer">
+                                Multiple choice
+                            </button>
+                            <button type="button" id="btn-type-frq_short" onclick="toggleQuestionType('frq_short')"
+                                class="px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer">
+                                Short FRQ
+                            </button>
+                            <button type="button" id="btn-type-frq_long" onclick="toggleQuestionType('frq_long')"
+                                class="px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer">
+                                Long FRQ
+                            </button>
+                        </div>
+                        <p id="format-summary-hint" class="text-xs text-zinc-400 mt-2">
+                            You'll get 5 multiple-choice questions.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Optional Custom Notes -->
+                <div>
+                    <label for="builder-notes" class="block text-xs font-semibold text-zinc-200 mb-2">
+                        Custom notes &amp; constraints <span class="font-normal text-zinc-500">(optional)</span>
+                    </label>
+                    <textarea id="builder-notes" rows="2"
+                        placeholder="For example: focus on gravimetric analysis, avoid HCl, include one particle diagram description"
+                        class="w-full rounded-xl border border-borderSubtle bg-surface px-4 py-3 text-sm text-zinc-200 placeholder:text-zinc-500 focus:border-lavender focus:outline-none transition-colors"></textarea>
+                </div>
+
+                <!-- Draft Assessment Action Bar -->
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <div class="text-xs text-zinc-400">
+                        Active saved check-in: <span id="active-assessment-label" class="text-zinc-200 font-medium">Unit 4: Chemical Reactions — Quiz (5 questions)</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="openShareModal()"
+                            class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-200 transition-colors flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="link" class="w-3.5 h-3.5 text-lavender"></i>
+                            <span>Share student link</span>
+                        </button>
+                        <button type="button" id="btn-generate-assessment" onclick="draftAssessment()"
+                            class="px-5 py-2.5 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-all shadow-lg shadow-lavender/10 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span id="btn-generate-label">Draft Quiz</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =================================================================
+                 DRAFT REVIEW & EDIT WORKSPACE (Matches Screenshot 2)
+                 ================================================================= -->
+            <section id="draft-review-section" class="hidden pt-6 border-t border-borderSubtle space-y-6 animate-fade-slide">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface/80 border border-lavender/30 rounded-xl px-5 py-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-lavender/15 text-lavender text-[11px] font-mono font-semibold">DRAFT REVIEW</span>
+                            <h3 id="draft-title-display" class="font-serif text-xl text-white">Unit 4: Chemical Reactions — Quiz</h3>
+                        </div>
+                        <p class="text-xs text-zinc-400 mt-1">
+                            Review answer keys and rationales below. Replace, edit, remove, or add questions before saving and sharing with students.
+                        </p>
+                    </div>
+                    <span id="draft-count-badge" class="text-xs font-mono text-lavender shrink-0">5 questions</span>
+                </div>
+
+                <!-- Draft Questions List -->
+                <div id="draft-questions-list" class="space-y-6">
+                    <!-- Rendered dynamically via renderDraftReview() -->
+                </div>
+
+                <!-- Add Question Drawer / Panel -->
+                <div id="add-question-panel" class="hidden rounded-xl border border-lavender/40 bg-surface p-5 space-y-4 animate-fade-slide">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-serif text-lg text-white">Add a question to draft</h4>
+                        <button type="button" onclick="toggleAddQuestionPanel(false)" class="text-xs text-zinc-400 hover:text-white cursor-pointer">Close</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">CED Topic</label>
+                            <select id="add-q-topic" class="w-full rounded-lg border border-borderSubtle bg-canvas px-3 py-2 text-xs text-white focus:border-lavender focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Question Type</label>
+                            <select id="add-q-type" class="w-full rounded-lg border border-borderSubtle bg-canvas px-3 py-2 text-xs text-white focus:border-lavender focus:outline-none">
+                                <option value="mcq">Multiple choice (1 pt)</option>
+                                <option value="frq_short">Short FRQ (2 pts)</option>
+                                <option value="frq_long">Long FRQ (4 pts)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">Focus / Prompt Hint (optional)</label>
+                            <input id="add-q-note" type="text" placeholder="e.g., limiting reactant calculation"
+                                class="w-full rounded-lg border border-borderSubtle bg-canvas px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-lavender focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="confirmAddQuestion(false)"
+                            class="px-3.5 py-2 rounded-lg border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                            Insert Blank Template
+                        </button>
+                        <button type="button" id="btn-confirm-add-ai" onclick="confirmAddQuestion(true)"
+                            class="px-4 py-2 rounded-lg bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Generate &amp; Add Question</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom Draft Controls (Matches Screenshot 2: Save quiz | Add a question | Discard) -->
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" id="btn-save-draft" onclick="saveDraftAssessment(false)"
+                            class="px-5 py-2.5 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-colors cursor-pointer">
+                            Save quiz
+                        </button>
+                        <button type="button" onclick="toggleAddQuestionPanel(true)"
+                            class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-200 transition-colors cursor-pointer">
+                            Add a question
+                        </button>
+                        <button type="button" onclick="discardDraftAssessment()"
+                            class="px-4 py-2.5 rounded-xl border border-rose-500/40 bg-transparent hover:bg-rose-500/10 text-xs font-medium text-rose-400 transition-colors cursor-pointer">
+                            Discard
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="saveDraftAssessment(true)"
+                        class="px-4 py-2.5 rounded-xl border border-lavender/40 bg-lavender/10 hover:bg-lavender/20 text-xs font-semibold text-lavender transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                        <span>Save &amp; Create Student Link</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- =====================================================================
+             VIEW 2: STUDENT VIEW (TAKE & SUBMIT)
+             ===================================================================== -->
+        <main id="view-student" class="hidden py-7 space-y-6 animate-fade-slide">
+            <!-- Shared Link Banner -->
+            <div id="shared-link-banner" class="hidden rounded-xl border border-lavender/35 bg-lavender/10 px-4 py-3 flex items-center justify-between gap-3 text-xs text-lavender">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                    <span>Loaded shared AP Chemistry check-in from link. Enter your name below to begin.</span>
+                </div>
+            </div>
+
+            <!-- Student Header Card -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-lavender mb-2">
+                    <span id="student-mode-badge" class="px-2 py-0.5 rounded bg-lavender/15 border border-lavender/30">Quiz</span>
+                    <span id="student-units-badge" class="text-zinc-400">Unit 4: Chemical Reactions</span>
+                </div>
+                <h2 id="student-assessment-title" class="font-serif text-2xl sm:text-3xl text-white">
+                    Unit 4: Chemical Reactions — Quiz
+                </h2>
+                <p id="student-assessment-meta" class="text-xs text-zinc-400 mt-1">
+                    5 questions &bull; 5 points total
+                </p>
+
+                <!-- Student Name & Block Form -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5 pt-5 border-t border-borderSubtle">
+                    <div class="sm:col-span-2">
+                        <label for="student-name" class="block text-xs font-semibold text-zinc-300 mb-1.5">Student Full Name</label>
+                        <input id="student-name" type="text" placeholder="e.g., Maya Lin"
+                            class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-lavender focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="student-block" class="block text-xs font-semibold text-zinc-300 mb-1.5">Class Block / Period</label>
+                        <select id="student-block"
+                            class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 text-sm text-white focus:border-lavender focus:outline-none">
+                            <option value="Period 1">Period 1</option>
+                            <option value="Period 2">Period 2</option>
+                            <option value="Period 4">Period 4</option>
+                            <option value="Period 6">Period 6</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Questions Form -->
+            <form id="student-quiz-form" onsubmit="handleStudentSubmit(event)" class="space-y-6">
+                <div id="student-questions-container" class="space-y-6">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <button type="button" onclick="resetStudentAttempt()"
+                        class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-300 transition-colors cursor-pointer">
+                        Clear Answers
+                    </button>
+                    <button type="submit" id="btn-submit-student"
+                        class="px-6 py-3 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-all shadow-lg shadow-lavender/10 cursor-pointer">
+                        Submit &amp; View Results
+                    </button>
+                </div>
+            </form>
+
+            <!-- Student Immediate Feedback Banner -->
+            <div id="student-feedback-panel" class="hidden rounded-2xl border border-emerald-500/35 bg-surface p-6 space-y-5 animate-fade-slide">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-borderSubtle">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Submitted &amp; Recorded
+                        </span>
+                        <h3 id="feedback-heading" class="font-serif text-2xl text-white mt-2">Results for Student</h3>
+                        <p id="feedback-subtext" class="text-xs text-zinc-400 mt-0.5">Your responses have been added to the class Results dashboard.</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <div id="feedback-score-big" class="font-serif text-4xl text-lavender">4 / 5</div>
+                        <div id="feedback-percent-badge" class="text-xs font-mono text-zinc-400 mt-0.5">80% Mastery</div>
+                    </div>
+                </div>
+
+                <div id="feedback-breakdown-list" class="space-y-4"></div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onclick="downloadStudentReceiptJson()"
+                        class="px-4 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-lavender"></i>
+                        <span>Download Result File (.json)</span>
+                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="resetStudentAttempt()"
+                            class="px-4 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                            Another Student
+                        </button>
+                        <button type="button" onclick="switchTab('results')"
+                            class="px-4 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold cursor-pointer">
+                            View Class Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- =====================================================================
+             VIEW 3: RESULTS DASHBOARD
+             ===================================================================== -->
+        <main id="view-results" class="hidden py-7 space-y-6 animate-fade-slide">
+            <!-- Top KPI & Toolbar -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 id="results-title" class="font-serif text-2xl text-white">Class Results</h2>
+                        <p id="results-subtitle" class="text-xs text-zinc-400 mt-0.5">
+                            Live submissions and AP CED item analysis
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="results-block-filter" onchange="renderResultsView()"
+                            class="rounded-xl border border-borderSubtle bg-canvas px-3 py-2 text-xs text-zinc-200 focus:border-lavender focus:outline-none">
+                            <option value="ALL">All Periods</option>
+                            <option value="Period 1">Period 1</option>
+                            <option value="Period 2">Period 2</option>
+                            <option value="Period 4">Period 4</option>
+                            <option value="Period 6">Period 6</option>
+                        </select>
+
+                        <button type="button" id="btn-toggle-anon" onclick="toggleAnonymousMode()"
+                            class="px-3 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5 text-lavender"></i>
+                            <span id="anon-btn-label">Hide Names</span>
+                        </button>
+
+                        <button type="button" onclick="loadSampleSubmissions()"
+                            class="px-3 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-300 cursor-pointer">
+                            Load Sample Data
+                        </button>
+
+                        <button type="button" onclick="exportResultsCsv()"
+                            class="px-3 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-300 flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-lavender"></i>
+                            <span>Export CSV</span>
+                        </button>
+
+                        <button type="button" onclick="clearAllSubmissions()"
+                            class="px-3 py-2 rounded-xl border border-rose-500/30 bg-canvas hover:bg-rose-500/10 text-xs font-medium text-rose-400 cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stat Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                    <div class="rounded-xl border border-borderSubtle bg-canvas p-4">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Submissions</div>
+                        <div id="kpi-submissions" class="font-serif text-3xl text-white mt-1">0</div>
+                    </div>
+                    <div class="rounded-xl border border-borderSubtle bg-canvas p-4">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Class Average</div>
+                        <div id="kpi-average" class="font-serif text-3xl text-lavender mt-1">&mdash;</div>
+                    </div>
+                    <div class="rounded-xl border border-borderSubtle bg-canvas p-4">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Mastery (&ge;75%)</div>
+                        <div id="kpi-mastery" class="font-serif text-3xl text-emerald-400 mt-1">&mdash;</div>
+                    </div>
+                    <div class="rounded-xl border border-borderSubtle bg-canvas p-4">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Needs Review</div>
+                        <div id="kpi-focus-topic" class="text-xs font-mono text-amber-300 mt-2 truncate">&mdash;</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item Analysis Breakdown -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
+                <h3 class="font-serif text-xl text-white mb-4">Question-by-Question Item Analysis</h3>
+                <div id="item-analysis-bars" class="space-y-4">
+                    <p class="text-xs text-zinc-500">No submissions yet. Students can complete the check-in in Student View or you can click "Load Sample Data".</p>
+                </div>
+            </div>
+
+            <!-- Student Roster Table -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface overflow-hidden">
+                <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+                    <h3 class="font-serif text-xl text-white">Student Submissions</h3>
+                    <span id="roster-count-label" class="text-xs font-mono text-zinc-400">0 responses</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr id="roster-table-head" class="border-b border-borderSubtle text-[11px] font-mono uppercase tracking-wider text-zinc-400 bg-canvas/50">
+                                <th class="py-3 px-4">Student</th>
+                                <th class="py-3 px-4">Period</th>
+                                <th class="py-3 px-4">Score</th>
+                                <th class="py-3 px-4">Breakdown</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roster-table-body" class="divide-y divide-borderSubtle text-sm">
+                            <tr>
+                                <td colspan="4" class="py-8 px-4 text-center text-xs text-zinc-500">
+                                    Waiting for student submissions...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. COMPLETE 9-UNIT AP CHEMISTRY CED CURRICULUM & QUESTION BANK
+        // =====================================================================
+        const AP_CHEM_UNITS = [
+            {
+                unit: 1,
+                shortTitle: 'Atomic structure',
+                fullTitle: 'Unit 1: Atomic Structure and Properties',
+                topics: [
+                    { code: '1.1', name: 'Moles and Molar Mass' },
+                    { code: '1.2', name: 'Mass Spectroscopy of Elements' },
+                    { code: '1.3', name: 'Elemental Composition of Pure Substances' },
+                    { code: '1.4', name: 'Composition of Mixtures' },
+                    { code: '1.5', name: 'Atomic Structure and Electron Configuration' },
+                    { code: '1.6', name: 'Photoelectron Spectroscopy' },
+                    { code: '1.7', name: 'Periodic Trends' },
+                    { code: '1.8', name: 'Valence Electrons and Ionic Compounds' }
+                ]
+            },
+            {
+                unit: 2,
+                shortTitle: 'Compound structure',
+                fullTitle: 'Unit 2: Compound Structure and Properties',
+                topics: [
+                    { code: '2.1', name: 'Types of Chemical Bonds' },
+                    { code: '2.2', name: 'Intramolecular Force and Potential Energy' },
+                    { code: '2.3', name: 'Structure of Ionic Solids' },
+                    { code: '2.4', name: 'Structure of Metals and Alloys' },
+                    { code: '2.5', name: 'Lewis Diagrams' },
+                    { code: '2.6', name: 'Resonance and Formal Charge' },
+                    { code: '2.7', name: 'VSEPR and Hybridization' }
+                ]
+            },
+            {
+                unit: 3,
+                shortTitle: 'Substances & mixtures',
+                fullTitle: 'Unit 3: Properties of Substances and Mixtures',
+                topics: [
+                    { code: '3.1', name: 'Intermolecular and Interparticle Forces' },
+                    { code: '3.2', name: 'Properties of Solids' },
+                    { code: '3.3', name: 'Solids, Liquids, and Gases' },
+                    { code: '3.4', name: 'Ideal Gas Law' },
+                    { code: '3.5', name: 'Kinetic Molecular Theory' },
+                    { code: '3.6', name: 'Deviation from Ideal Gas Law' },
+                    { code: '3.7', name: 'Solutions and Mixtures' },
+                    { code: '3.8', name: 'Representations of Solutions' },
+                    { code: '3.9', name: 'Separation of Solutions and Mixtures' },
+                    { code: '3.10', name: 'Solubility' },
+                    { code: '3.11', name: 'Spectroscopy and the Electromagnetic Spectrum' },
+                    { code: '3.12', name: 'Properties of Photons' },
+                    { code: '3.13', name: 'Beer-Lambert Law' }
+                ]
+            },
+            {
+                unit: 4,
+                shortTitle: 'Reactions',
+                fullTitle: 'Unit 4: Chemical Reactions',
+                topics: [
+                    { code: '4.1', name: 'Introduction for Reactions' },
+                    { code: '4.2', name: 'Net Ionic Equations' },
+                    { code: '4.3', name: 'Representations of Reactions' },
+                    { code: '4.4', name: 'Physical and Chemical Changes' },
+                    { code: '4.5', name: 'Stoichiometry' },
+                    { code: '4.6', name: 'Introduction to Titration' },
+                    { code: '4.7', name: 'Types of Chemical Reactions' },
+                    { code: '4.8', name: 'Introduction to Acid-Base Reactions' },
+                    { code: '4.9', name: 'Oxidation-Reduction (Redox) Reactions' }
+                ]
+            },
+            {
+                unit: 5,
+                shortTitle: 'Kinetics',
+                fullTitle: 'Unit 5: Kinetics',
+                topics: [
+                    { code: '5.1', name: 'Reaction Rates' },
+                    { code: '5.2', name: 'Introduction to Rate Law' },
+                    { code: '5.3', name: 'Concentration Changes Over Time' },
+                    { code: '5.4', name: 'Elementary Reactions' },
+                    { code: '5.5', name: 'Collision Model' },
+                    { code: '5.6', name: 'Reaction Energy Profile' },
+                    { code: '5.7', name: 'Introduction to Reaction Mechanisms' },
+                    { code: '5.8', name: 'Reaction Mechanism and Rate Law' },
+                    { code: '5.9', name: 'Pre-Equilibrium Approximation' },
+                    { code: '5.10', name: 'Multistep Reaction Energy Profile' },
+                    { code: '5.11', name: 'Catalysis' }
+                ]
+            },
+            {
+                unit: 6,
+                shortTitle: 'Thermochemistry',
+                fullTitle: 'Unit 6: Thermochemistry',
+                topics: [
+                    { code: '6.1', name: 'Endothermic and Exothermic Processes' },
+                    { code: '6.2', name: 'Energy Diagrams' },
+                    { code: '6.3', name: 'Heat Transfer and Thermal Equilibrium' },
+                    { code: '6.4', name: 'Heat Capacity and Calorimetry' },
+                    { code: '6.5', name: 'Energy of Phase Changes' },
+                    { code: '6.6', name: 'Introduction to Enthalpy of Reaction' },
+                    { code: '6.7', name: 'Bond Enthalpies' },
+                    { code: '6.8', name: 'Enthalpy of Formation' },
+                    { code: '6.9', name: "Hess's Law" }
+                ]
+            },
+            {
+                unit: 7,
+                shortTitle: 'Equilibrium',
+                fullTitle: 'Unit 7: Equilibrium',
+                topics: [
+                    { code: '7.1', name: 'Introduction to Equilibrium' },
+                    { code: '7.2', name: 'Direction of Reversible Reactions' },
+                    { code: '7.3', name: 'Reaction Quotient and Equilibrium Constant' },
+                    { code: '7.4', name: 'Calculating the Equilibrium Constant' },
+                    { code: '7.5', name: 'Magnitude of the Equilibrium Constant' },
+                    { code: '7.6', name: 'Properties of the Equilibrium Constant' },
+                    { code: '7.7', name: 'Calculating Equilibrium Concentrations' },
+                    { code: '7.8', name: 'Representations of Equilibrium' },
+                    { code: '7.9', name: "Introduction to Le Châtelier's Principle" },
+                    { code: '7.10', name: "Reaction Quotient and Le Châtelier's Principle" },
+                    { code: '7.11', name: 'Introduction to Solubility Equilibria' },
+                    { code: '7.12', name: 'Common-Ion Effect' }
+                ]
+            },
+            {
+                unit: 8,
+                shortTitle: 'Acids & bases',
+                fullTitle: 'Unit 8: Acids and Bases',
+                topics: [
+                    { code: '8.1', name: 'Introduction to Acids and Bases' },
+                    { code: '8.2', name: 'pH and pOH of Strong Acids and Bases' },
+                    { code: '8.3', name: 'Weak Acid and Base Equilibria' },
+                    { code: '8.4', name: 'Acid-Base Reactions and Buffers' },
+                    { code: '8.5', name: 'Acid-Base Titrations' },
+                    { code: '8.6', name: 'Molecular Structure of Acids and Bases' },
+                    { code: '8.7', name: 'pH and pKₐ' },
+                    { code: '8.8', name: 'Properties of Buffers' },
+                    { code: '8.9', name: 'Henderson-Hasselbalch Equation' },
+                    { code: '8.10', name: 'Buffer Capacity' }
+                ]
+            },
+            {
+                unit: 9,
+                shortTitle: 'Thermo & electrochem',
+                fullTitle: 'Unit 9: Thermodynamics and Electrochemistry',
+                topics: [
+                    { code: '9.1', name: 'Introduction to Entropy' },
+                    { code: '9.2', name: 'Absolute Entropy and Entropy Change' },
+                    { code: '9.3', name: 'Gibbs Free Energy and Thermodynamic Favorability' },
+                    { code: '9.4', name: 'Thermodynamic and Kinetic Control' },
+                    { code: '9.5', name: 'Free Energy and Equilibrium' },
+                    { code: '9.6', name: 'Free Energy of Dissolution' },
+                    { code: '9.7', name: 'Coupled Reactions' },
+                    { code: '9.8', name: 'Galvanic (Voltaic) and Electrolytic Cells' },
+                    { code: '9.9', name: 'Cell Potential and Free Energy' },
+                    { code: '9.10', name: 'Cell Potential Under Nonstandard Conditions' },
+                    { code: '9.11', name: 'Electrolysis and Faraday’s Law' }
+                ]
+            }
+        ];
+
+        // Rich AP Chemistry CED Item Bank across all 9 units
+        const CED_QUESTION_BANK = {
+            1: {
+                mcq: [
+                    {
+                        prompt: 'The complete photoelectron spectrum (PES) of a neutral element shows peaks at binding energies of 64.0 MJ/mol, 6.84 MJ/mol, 3.67 MJ/mol, and 0.80 MJ/mol with relative peak heights of 2 : 2 : 6 : 1, respectively. Which element is represented by this spectrum?',
+                        options: ['Boron (B)', 'Sodium (Na)', 'Aluminum (Al)', 'Nitrogen (N)'],
+                        correctAnswer: 'Sodium (Na)',
+                        explanation: 'Answer B. Summing the relative electron counts gives 2 + 2 + 6 + 1 = 11 electrons (1s² 2s² 2p⁶ 3s¹), which corresponds to neutral sodium (Z = 11). Boron (5 e⁻) and nitrogen (7 e⁻) have fewer electrons, and aluminum (13 e⁻) would exhibit an additional 3p¹ peak.'
+                    },
+                    {
+                        prompt: 'A pure sample of an unknown metal oxide has the formula MO. If 4.03 g of MO contains 2.43 g of metal M, what is the identity of metal M?',
+                        options: ['Magnesium (Mg)', 'Calcium (Ca)', 'Barium (Ba)', 'Strontium (Sr)'],
+                        correctAnswer: 'Magnesium (Mg)',
+                        explanation: 'Answer A. Mass of O = 4.03 g − 2.43 g = 1.60 g O, which is 0.100 mol O. In a 1:1 formula MO, there is 0.100 mol M, so molar mass of M = 2.43 g / 0.100 mol = 24.3 g/mol (Mg).'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'Consider neutral atoms of sulfur (S) and phosphorus (P).\n(a) Write the ground-state electron configuration for a neutral S atom.\n(b) Explain why the first ionization energy of S is slightly lower than that of P despite S having a greater nuclear charge.',
+                    rubric: '(a) 1s² 2s² 2p⁶ 3s² 3p⁴ (or [Ne] 3s² 3p⁴) (1 pt).\n(b) In S, two electrons occupy the same 3p orbital and experience electron-electron repulsion, making it slightly easier to remove one of those paired electrons compared to removing an unpaired 3p electron from P (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'A student analyzes a 2.00 g mixture of NaCl and KCl by dissolving it in water and adding excess AgNO₃(aq) to precipitate all chloride ions as AgCl(s). The dried AgCl(s) precipitate has a mass of 4.30 g (molar mass = 143.32 g/mol).\n(a) Calculate the total moles of Cl⁻ present in the 2.00 g sample.\n(b) Write the net ionic equation for the precipitation reaction.\n(c) Determine whether the mass percent of NaCl in the mixture is greater than 50%, less than 50%, or equal to 50%. Justify your answer quantitatively.\n(d) If the precipitate was not completely dry when weighed, how would the calculated mass percent of NaCl be affected?',
+                    rubric: '(a) 4.30 g AgCl / 143.32 g/mol = 0.0300 mol Cl⁻ (1 pt).\n(b) Ag⁺(aq) + Cl⁻(aq) → AgCl(s) (1 pt).\n(c) Pure 2.00 g NaCl = 0.0342 mol Cl⁻; pure 2.00 g KCl = 0.0268 mol Cl⁻. Since 0.0300 mol is closer to 0.0268 mol, NaCl is less than 50% (~43% NaCl) (1 pt).\n(d) Water adds apparent mass to AgCl, inflating calculated moles of Cl⁻ and artificially increasing the calculated mass percent of NaCl (which has higher Cl⁻ per gram) (1 pt).'
+                }
+            },
+            2: {
+                mcq: [
+                    {
+                        prompt: 'Which of the following species has a trigonal pyramidal molecular geometry and sp³ hybridization around the central atom?',
+                        options: ['BF₃', 'SO₃', 'NH₃', 'CO₃²⁻'],
+                        correctAnswer: 'NH₃',
+                        explanation: 'Answer C. NH₃ has 3 bonding pairs and 1 lone pair around N (4 electron domains → sp³ hybridization), producing a trigonal pyramidal geometry. BF₃, SO₃, and CO₃²⁻ all have 3 electron domains and trigonal planar geometry.'
+                    },
+                    {
+                        prompt: 'Which ionic compound has the greatest lattice energy magnitude?',
+                        options: ['NaCl', 'KBr', 'MgO', 'CaS'],
+                        correctAnswer: 'MgO',
+                        explanation: 'Answer C. By Coulomb’s Law, lattice energy increases with higher ion charges (+2/−2 for MgO and CaS vs. +1/−1 for NaCl and KBr) and smaller internuclear distance (Mg²⁺ and O²⁻ are smaller than Ca²⁺ and S²⁻).'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'Consider the thiocyanate ion, SCN⁻.\n(a) Draw a complete Lewis electron-dot structure for SCN⁻ in which carbon is the central atom and formal charges are minimized.\n(b) Identify the hybridization of the carbon atom in SCN⁻.',
+                    rubric: '(a) [S=C=N]⁻ or [:S−C≡N:]⁻ with all lone pairs shown; [:S−C≡N:]⁻ places the −1 formal charge on the more electronegative N atom (1 pt).\n(b) sp hybridization (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'Compare the structure and properties of solid potassium bromide (KBr) and solid copper (Cu).\n(a) Identify the primary type of bonding present in KBr(s) and in Cu(s).\n(b) Explain, in terms of particle-level interactions, why Cu(s) is malleable whereas KBr(s) is brittle when struck with a hammer.\n(c) Explain why KBr(aq) conducts electricity while KBr(s) does not.\n(d) Brass is formed by replacing some copper atoms in the crystal lattice with zinc atoms. Identify the type of alloy formed and explain why zinc atoms can substitute for copper atoms.',
+                    rubric: '(a) KBr has ionic bonding; Cu has metallic bonding (1 pt).\n(b) In Cu, delocalized valence electrons allow metal cations to slide past one another without breaking metallic attractions; in KBr, shifting layers aligns like-charged ions, causing strong electrostatic repulsion and cleavage (1 pt).\n(c) Ions in KBr(s) are fixed in a rigid lattice, whereas ions in KBr(aq) are mobile charge carriers (1 pt).\n(d) Substitutional alloy, because Cu and Zn have similar atomic radii (1 pt).'
+                }
+            },
+            3: {
+                mcq: [
+                    {
+                        prompt: 'At 25°C, which substance has the highest normal boiling point?',
+                        options: ['CH₄', 'CH₃OCH₃', 'CH₃CH₂OH', 'CH₃F'],
+                        correctAnswer: 'CH₃CH₂OH',
+                        explanation: 'Answer C. Ethanol (CH₃CH₂OH) forms strong intermolecular hydrogen bonds due to its −OH group, requiring significantly more energy to vaporize than CH₄ (London dispersion only) or CH₃OCH₃ / CH₃F (dipole-dipole and dispersion).'
+                    },
+                    {
+                        prompt: 'A student measures the absorbance of a 0.20 M CuSO₄(aq) solution at 635 nm using a 1.00 cm cuvette and records A = 0.48. If the student accidentally leaves water droplets inside the cuvette before rinsing with a 0.40 M CuSO₄(aq) solution, how will the measured absorbance compare to the expected value of 0.96?',
+                        options: [
+                            'It will be less than 0.96 because the water dilutes the 0.40 M solution.',
+                            'It will be greater than 0.96 because water absorbs strongly at 635 nm.',
+                            'It will equal 0.96 because path length is unchanged.',
+                            'It will equal 0.48 because molar absorptivity decreases.'
+                        ],
+                        correctAnswer: 'It will be less than 0.96 because the water dilutes the 0.40 M solution.',
+                        explanation: 'Answer A. Residual water dilutes the sample concentration c; by Beer’s Law (A = εbc), lower c produces a lower measured absorbance than 0.96.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'A 2.0 L rigid container holds 0.40 mol of He(g) and 0.60 mol of N₂(g) at 300 K.\n(a) Compare the average kinetic energy of the He atoms to that of the N₂ molecules. Justify your answer.\n(b) Calculate the partial pressure of He(g) in the container (R = 0.08206 L·atm·mol⁻¹·K⁻¹).',
+                    rubric: '(a) The average kinetic energies are equal because both gases are at the same temperature (300 K) (1 pt).\n(b) P(He) = nRT/V = (0.40 mol)(0.08206)(300 K) / 2.0 L = 4.9 atm (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'A student investigates the solubility and intermolecular forces of three liquids: pentane (C₅H₁₂), 1-butanol (C₄H₉OH), and water (H₂O).\n(a) List all types of intermolecular forces present in pure liquid 1-butanol.\n(b) Explain why 1-butanol is much more soluble in water than pentane is.\n(c) Chromatography is performed using a nonpolar stationary phase and a polar mobile phase. Predict which of pentane or 1-butanol will travel farther with the solvent front and justify your prediction.\n(d) At 298 K, pentane has a significantly higher vapor pressure than 1-butanol. Explain this observation in terms of intermolecular attractions.',
+                    rubric: '(a) London dispersion forces, dipole-dipole interactions, and hydrogen bonding (1 pt).\n(b) 1-Butanol can form favorable hydrogen bonds with water via its −OH group, whereas pentane is nonpolar and cannot overcome water’s strong hydrogen-bonding network (1 pt).\n(c) 1-Butanol will travel farther because it interacts more strongly with the polar mobile phase, while nonpolar pentane is retained more strongly by the nonpolar stationary phase (1 pt).\n(d) Pentane has weaker overall intermolecular forces (only dispersion), so a greater fraction of molecules have sufficient kinetic energy to escape into the gas phase at 298 K (1 pt).'
+                }
+            },
+            4: {
+                mcq: [
+                    {
+                        prompt: 'A student investigates four changes involving pure substances or aqueous solutions:\nI. Solid NaCl dissolves in water to form Na⁺(aq) and Cl⁻(aq).\nII. Liquid ethanol is heated until it boils; the vapor consists of intact C₂H₅OH molecules.\nIII. Solid I₂ is warmed and forms purple I₂(g); the gas consists of I₂ molecules.\nIV. A colorless solution of H₂O₂(aq) is mixed with a catalyst; bubbles of O₂(g) form and the remaining liquid is H₂O(l).\n\nWhich change is best classified as a chemical change, and why?',
+                        options: [
+                            'Change I, because the ionic bonds in NaCl are broken and the substance is no longer present as a solid',
+                            'Change II, because a liquid is converted into a gas with a different appearance and volume',
+                            'Change III, because a solid is converted into a gas with a different color and density',
+                            'Change IV, because the H₂O₂ molecules are converted into different substances, H₂O and O₂, with different formulas'
+                        ],
+                        correctAnswer: 'Change IV, because the H₂O₂ molecules are converted into different substances, H₂O and O₂, with different formulas',
+                        explanation: 'Answer D. Change IV is correct because H₂O₂ is converted into new substances (H₂O and O₂), meaning bonds are broken and new bonds form, which is a chemical change. Choice A reflects the error of treating dissolving an ionic solid as a chemical change; Choices B and C reflect treating phase changes (boiling and sublimation) as chemical changes.'
+                    },
+                    {
+                        prompt: 'Equal volumes of 0.10 M AgNO₃(aq) and 0.10 M CaCl₂(aq) are mixed, forming a white precipitate. Which is the balanced net ionic equation for this reaction?',
+                        options: [
+                            '2 AgNO₃(aq) + CaCl₂(aq) → 2 AgCl(s) + Ca(NO₃)₂(aq)',
+                            'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',
+                            'Ca²⁺(aq) + 2 NO₃⁻(aq) → Ca(NO₃)₂(s)',
+                            '2 Ag⁺(aq) + 2 Cl⁻(aq) + Ca²⁺(aq) + 2 NO₃⁻(aq) → 2 AgCl(s) + Ca²⁺(aq) + 2 NO₃⁻(aq)'
+                        ],
+                        correctAnswer: 'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',
+                        explanation: 'Answer B. Ca²⁺(aq) and NO₃⁻(aq) are spectator ions. Canceling spectators and reducing coefficients to lowest whole numbers gives Ag⁺(aq) + Cl⁻(aq) → AgCl(s).'
+                    },
+                    {
+                        prompt: 'When aqueous acetic acid, HC₂H₃O₂(aq), is titrated with aqueous sodium hydroxide, NaOH(aq), which species are present in the net ionic equation?',
+                        options: [
+                            'H⁺(aq) + OH⁻(aq) → H₂O(l)',
+                            'HC₂H₃O₂(aq) + OH⁻(aq) → C₂H₃O₂⁻(aq) + H₂O(l)',
+                            'HC₂H₃O₂(aq) + NaOH(aq) → NaC₂H₃O₂(aq) + H₂O(l)',
+                            'H⁺(aq) + C₂H₃O₂⁻(aq) + Na⁺(aq) + OH⁻(aq) → NaC₂H₃O₂(s) + H₂O(l)'
+                        ],
+                        correctAnswer: 'HC₂H₃O₂(aq) + OH⁻(aq) → C₂H₃O₂⁻(aq) + H₂O(l)',
+                        explanation: 'Answer B. HC₂H₃O₂ is a weak acid and remains predominantly undissociated in molecular form, whereas NaOH is a strong base whose Na⁺ ion is a spectator.'
+                    },
+                    {
+                        prompt: 'In the redox reaction 2 MnO₄⁻(aq) + 5 H₂O₂(aq) + 6 H⁺(aq) → 2 Mn²⁺(aq) + 5 O₂(g) + 8 H₂O(l), how many moles of electrons are transferred per mole of MnO₄⁻ reduced?',
+                        options: ['2 moles', '3 moles', '5 moles', '7 moles'],
+                        correctAnswer: '5 moles',
+                        explanation: 'Answer C. Manganese changes oxidation state from +7 in MnO₄⁻ to +2 in Mn²⁺, gaining 5 electrons per Mn atom.'
+                    },
+                    {
+                        prompt: 'A 25.0 mL sample of H₂SO₄(aq) of unknown concentration requires 30.0 mL of 0.200 M NaOH(aq) to reach the equivalence point. What is the molarity of the H₂SO₄(aq) solution?',
+                        options: ['0.120 M', '0.240 M', '0.480 M', '0.0600 M'],
+                        correctAnswer: '0.120 M',
+                        explanation: 'Answer A. Moles NaOH = (0.0300 L)(0.200 M) = 0.00600 mol. Since 2 mol NaOH react per 1 mol H₂SO₄, moles H₂SO₄ = 0.00300 mol. Molarity = 0.00300 mol / 0.0250 L = 0.120 M.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'A student mixes 50.0 mL of 0.20 M Pb(NO₃)₂(aq) with 50.0 mL of 0.20 M KI(aq) to produce a bright yellow precipitate of PbI₂(s).\n(a) Write the balanced net ionic equation for the reaction.\n(b) Identify the limiting reactant and calculate the maximum moles of PbI₂(s) that can form.',
+                    rubric: '(a) Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s) (1 pt).\n(b) Initial moles: 0.010 mol Pb²⁺ and 0.010 mol I⁻. Because 2 mol I⁻ are needed per 1 mol Pb²⁺, I⁻ is limiting and 0.0050 mol PbI₂(s) forms (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'A student standardizes an aqueous solution of potassium permanganate, KMnO₄(aq), by titrating a 0.268 g sample of pure sodium oxalate, Na₂C₂O₄ (molar mass = 134.0 g/mol), dissolved in dilute H₂SO₄(aq). The balanced net ionic equation is:\n2 MnO₄⁻(aq) + 5 C₂O₄²⁻(aq) + 16 H⁺(aq) → 2 Mn²⁺(aq) + 10 CO₂(g) + 8 H₂O(l)\n(a) Determine the oxidation number of carbon in C₂O₄²⁻ and identify the species that is oxidized.\n(b) Calculate the moles of C₂O₄²⁻ in the 0.268 g sample of Na₂C₂O₄.\n(c) If 16.00 mL of KMnO₄(aq) is required to reach the faint pink endpoint, calculate the molarity of the KMnO₄(aq) solution.\n(d) Suppose an air bubble was trapped in the buret tip before starting the titration and escaped into the flask during the titration. Would the calculated molarity of KMnO₄(aq) be higher than, lower than, or equal to the true molarity? Justify your answer.',
+                    rubric: '(a) Oxidation number of C is +3; C₂O₄²⁻ is oxidized (to CO₂ where C is +4) (1 pt).\n(b) 0.268 g / 134.0 g/mol = 0.00200 mol C₂O₄²⁻ (1 pt).\n(c) Moles MnO₄⁻ = 0.00200 mol × (2/5) = 0.000800 mol. Molarity = 0.000800 mol / 0.01600 L = 0.0500 M (1 pt).\n(d) Lower than the true molarity, because the recorded buret volume is artificially larger than the true volume delivered, increasing the denominator in M = mol / V (1 pt).'
+                }
+            },
+            5: {
+                mcq: [
+                    {
+                        prompt: 'A proposed two-step mechanism for the decomposition of N₂O is:\nStep 1 (slow): N₂O(g) → N₂(g) + O(g)\nStep 2 (fast): N₂O(g) + O(g) → N₂(g) + O₂(g)\n\nWhich rate law is consistent with this mechanism?',
+                        options: ['Rate = k[N₂O]', 'Rate = k[N₂O]²', 'Rate = k[N₂O][O]', 'Rate = k[N₂]²[O₂]'],
+                        correctAnswer: 'Rate = k[N₂O]',
+                        explanation: 'Answer A. Step 1 is the rate-determining (slow) elementary step, and its rate law follows directly from its molecularity: Rate = k[N₂O].'
+                    },
+                    {
+                        prompt: 'A reaction is first order with respect to reactant X. If the initial concentration of X is 0.80 M and its half-life is 15 minutes, what will the concentration of X be after 45 minutes?',
+                        options: ['0.40 M', '0.20 M', '0.10 M', '0.050 M'],
+                        correctAnswer: '0.10 M',
+                        explanation: 'Answer C. 45 minutes corresponds to 3 half-lives (45 / 15 = 3). After 3 half-lives, [X] = 0.80 M × (1/2)³ = 0.10 M.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'A catalyst is added to an exothermic reaction A + B → C.\n(a) Explain how the catalyst increases the rate of the reaction in terms of the collision model.\n(b) State what happens to the overall enthalpy change (ΔH°) of the reaction when the catalyst is added.',
+                    rubric: '(a) The catalyst provides an alternative reaction pathway with a lower activation energy (Eₐ), increasing the fraction of molecular collisions with energy ≥ Eₐ (1 pt).\n(b) ΔH° remains unchanged because enthalpy is a state function depending only on reactants and products (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'The reaction 2 NO(g) + Br₂(g) → 2 NOBr(g) is studied at 298 K. Doubling [NO] while holding [Br₂] constant quadruples the initial rate; doubling [Br₂] while holding [NO] constant doubles the initial rate.\n(a) Write the experimental rate law for the reaction.\n(b) State the units of the rate constant k if rate is measured in M·s⁻¹.\n(c) Consider the proposed mechanism:\nStep 1 (fast equilibrium): NO(g) + Br₂(g) ⇌ NOBr₂(g)\nStep 2 (slow): NOBr₂(g) + NO(g) → 2 NOBr(g)\nShow that this mechanism is consistent with the experimental rate law.\n(d) Identify any reaction intermediate in the mechanism.',
+                    rubric: '(a) Rate = k[NO]²[Br₂] (1 pt).\n(b) M⁻²·s⁻¹ (1 pt).\n(c) From Step 2, Rate = k₂[NOBr₂][NO]. Substituting [NOBr₂] = K₁[NO][Br₂] from Step 1 gives Rate = k₂K₁[NO]²[Br₂] = k[NO]²[Br₂] (1 pt).\n(d) NOBr₂(g) is the intermediate (1 pt).'
+                }
+            },
+            6: {
+                mcq: [
+                    {
+                        prompt: 'When 50.0 mL of 1.0 M HCl(aq) is mixed with 50.0 mL of 1.0 M NaOH(aq) in a coffee-cup calorimeter, the temperature rises from 22.0°C to 28.8°C. Assuming a total solution mass of 100. g and specific heat capacity of 4.18 J/(g·°C), what is the approximate ΔH° for H⁺(aq) + OH⁻(aq) → H₂O(l)?',
+                        options: ['−57 kJ/mol', '+57 kJ/mol', '−2.8 kJ/mol', '−114 kJ/mol'],
+                        correctAnswer: '−57 kJ/mol',
+                        explanation: 'Answer A. q_soln = (100. g)(4.18 J/g·°C)(6.8°C) = 2840 J = 2.84 kJ absorbed by solution, so q_rxn = −2.84 kJ for 0.050 mol H₂O formed. ΔH° = −2.84 kJ / 0.050 mol = −57 kJ/mol.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'Given the following thermochemical equations:\nC(s) + O₂(g) → CO₂(g)   ΔH° = −394 kJ/mol\nCO(g) + ½ O₂(g) → CO₂(g)   ΔH° = −283 kJ/mol\n(a) Use Hess’s Law to calculate ΔH° for C(s) + ½ O₂(g) → CO(g).\n(b) State whether the formation of CO(g) from C(s) and O₂(g) is endothermic or exothermic.',
+                    rubric: '(a) ΔH° = −394 kJ/mol − (−283 kJ/mol) = −111 kJ/mol (1 pt).\n(b) Exothermic, because ΔH° < 0 (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'A 25.0 g block of copper (c = 0.385 J·g⁻¹·°C⁻¹) at 95.0°C is placed into 50.0 g of water (c = 4.18 J·g⁻¹·°C⁻¹) at 20.0°C inside an insulated calorimeter.\n(a) Explain the direction of thermal energy transfer at the particle level when the copper is submerged in water.\n(b) Calculate the final equilibrium temperature of the copper-water system.\n(c) If the calorimeter lid was left off and some heat escaped to the surroundings, would the measured final temperature be higher or lower than your answer in part (b)?\n(d) Compare the magnitude of heat lost by the copper to the magnitude of heat gained by the water in an ideal insulated calorimeter.',
+                    rubric: '(a) Faster-moving Cu atoms collide with slower-moving H₂O molecules, transferring kinetic energy from Cu to H₂O until both reach equal average kinetic energy (temperature) (1 pt).\n(b) −(25.0)(0.385)(T_f − 95.0) = (50.0)(4.18)(T_f − 20.0) → 9.625(95.0 − T_f) = 209(T_f − 20.0) → T_f = 23.3°C (1 pt).\n(c) Lower, because heat lost to the air is not absorbed by the water (1 pt).\n(d) They are equal in magnitude and opposite in sign (q_Cu = −q_water) by conservation of energy (1 pt).'
+                }
+            },
+            7: {
+                mcq: [
+                    {
+                        prompt: 'For the exothermic equilibrium 2 SO₂(g) + O₂(g) ⇌ 2 SO₃(g) (ΔH° = −198 kJ/mol), which change will increase the equilibrium yield of SO₃(g)?',
+                        options: [
+                            'Increasing the temperature at constant pressure',
+                            'Decreasing the volume of the reaction vessel at constant temperature',
+                            'Adding a solid V₂O₅ catalyst',
+                            'Adding inert He(g) at constant volume'
+                        ],
+                        correctAnswer: 'Decreasing the volume of the reaction vessel at constant temperature',
+                        explanation: 'Answer B. Decreasing volume increases total pressure, shifting equilibrium toward the side with fewer moles of gas (2 mol SO₃ vs. 3 mol reactants). Increasing T shifts an exothermic reaction left; catalysts and inert gas at constant volume do not shift equilibrium.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'The solubility product constant K_sp of Ag₂CrO₄(s) at 25°C is 1.1 × 10⁻¹².\n(a) Write the equilibrium expression for K_sp of Ag₂CrO₄(s).\n(b) Explain how the molar solubility of Ag₂CrO₄ changes if it is dissolved in 0.10 M Na₂CrO₄(aq) instead of pure water.',
+                    rubric: '(a) K_sp = [Ag⁺]²[CrO₄²⁻] (1 pt).\n(b) Molar solubility decreases due to the common-ion effect: elevated [CrO₄²⁻] drives the dissolution equilibrium toward solid Ag₂CrO₄ (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'At 700 K, the equilibrium constant K_c for CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g) is 5.10. Initially, 1.00 mol of CO(g) and 1.00 mol of H₂O(g) are placed in a 2.00 L rigid flask.\n(a) Calculate the initial concentrations of CO(g) and H₂O(g) and determine the value of the reaction quotient Q_c before any reaction occurs.\n(b) Set up an ICE table and calculate the equilibrium concentration of H₂(g).\n(c) Once equilibrium is reached, additional CO₂(g) is injected into the flask. Compare Q_c to K_c immediately after the injection and predict the direction of net reaction.\n(d) Explain why doubling the volume of the flask at constant temperature does not alter the equilibrium amounts of any species.',
+                    rubric: '(a) [CO]₀ = [H₂O]₀ = 0.500 M; Q_c = 0 (1 pt).\n(b) x² / (0.500 − x)² = 5.10 → x / (0.500 − x) = 2.258 → x = [H₂]_eq = 0.347 M (1 pt).\n(c) Q_c > K_c immediately after adding CO₂, so the reverse reaction proceeds to re-establish equilibrium (1 pt).\n(d) There are 2 moles of gas on both sides of the balanced equation, so Q_c remains equal to K_c when volume changes (1 pt).'
+                }
+            },
+            8: {
+                mcq: [
+                    {
+                        prompt: 'A buffer solution is prepared by mixing 0.25 mol of HF (K_a = 6.8 × 10⁻⁴, pK_a = 3.17) and 0.25 mol of NaF in 1.0 L of solution. What is the pH of this buffer after adding 0.050 mol of solid NaOH?',
+                        options: ['3.00', '3.17', '3.35', '7.00'],
+                        correctAnswer: '3.35',
+                        explanation: 'Answer C. Added OH⁻ converts 0.050 mol HF into F⁻, leaving 0.20 mol HF and 0.30 mol F⁻. By Henderson-Hasselbalch: pH = 3.17 + log(0.30 / 0.20) = 3.17 + 0.18 = 3.35.'
+                    },
+                    {
+                        prompt: 'Which acid is stronger, HOCl or HOBr, and why?',
+                        options: [
+                            'HOCl, because Cl is more electronegative than Br, pulling electron density away from the O−H bond and stabilizing the OCl⁻ conjugate base.',
+                            'HOBr, because Br has a larger atomic radius than Cl, making the O−H bond longer.',
+                            'HOCl, because the H−Cl bond is weaker than the H−Br bond.',
+                            'Both have identical K_a values because both are monoprotic oxyacids.'
+                        ],
+                        correctAnswer: 'HOCl, because Cl is more electronegative than Br, pulling electron density away from the O−H bond and stabilizing the OCl⁻ conjugate base.',
+                        explanation: 'Answer A. For oxyacids with the same number of oxygen atoms, greater electronegativity of the central halogen (Cl > Br) polarizes the O−H bond and better stabilizes the conjugate base anion.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'A 25.0 mL sample of 0.100 M HNO₂(aq) (pK_a = 3.35) is titrated with 0.100 M KOH(aq).\n(a) State the pH of the solution after 12.5 mL of KOH(aq) has been added.\n(b) Predict whether the pH at the equivalence point (25.0 mL KOH added) is less than 7, equal to 7, or greater than 7. Justify with a net ionic equation.',
+                    rubric: '(a) At the half-equivalence point (12.5 mL), [HNO₂] = [NO₂⁻], so pH = pK_a = 3.35 (1 pt).\n(b) Greater than 7, because the conjugate base NO₂⁻ hydrolyzes water: NO₂⁻(aq) + H₂O(l) ⇌ HNO₂(aq) + OH⁻(aq) (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'A student prepares a buffer using propanoic acid, HC₃H₅O₂ (K_a = 1.3 × 10⁻⁵), and sodium propanoate, NaC₃H₅O₂.\n(a) Write the net ionic equation showing how this buffer resists a large decrease in pH when a small amount of HCl(aq) is added.\n(b) Calculate the pH of a solution containing 0.40 M HC₃H₅O₂ and 0.20 M NaC₃H₅O₂.\n(c) Compare the buffer capacity of Solution X (0.40 M HC₃H₅O₂ / 0.20 M NaC₃H₅O₂) to Solution Y (0.040 M HC₃H₅O₂ / 0.020 M NaC₃H₅O₂) and explain the difference.\n(d) Identify an indicator suitable for detecting the equivalence point when 0.10 M HC₃H₅O₂ is titrated with 0.10 M NaOH (methyl red pK_in = 5.0 or phenolphthalein pK_in = 9.3). Justify your choice.',
+                    rubric: '(a) C₃H₅O₂⁻(aq) + H⁺(aq) → HC₃H₅O₂(aq) (1 pt).\n(b) pK_a = −log(1.3 × 10⁻⁵) = 4.89; pH = 4.89 + log(0.20/0.40) = 4.59 (1 pt).\n(c) Solution X has 10× greater buffer capacity because it has 10× higher concentrations of weak acid and conjugate base to neutralize added OH⁻ or H⁺ (1 pt).\n(d) Phenolphthalein (pK_in = 9.3), because the equivalence point of a weak acid–strong base titration occurs at a basic pH (~8.5–9) (1 pt).'
+                }
+            },
+            9: {
+                mcq: [
+                    {
+                        prompt: 'A galvanic cell is constructed from a Zn(s) | Zn²⁺(aq) half-cell (E°_red = −0.76 V) and a Cu(s) | Cu²⁺(aq) half-cell (E°_red = +0.34 V) at 298 K. What is the standard cell potential E°_cell, and which electrode is the anode?',
+                        options: [
+                            'E°_cell = +1.10 V; Zn(s) is the anode',
+                            'E°_cell = +1.10 V; Cu(s) is the anode',
+                            'E°_cell = −0.42 V; Zn(s) is the anode',
+                            'E°_cell = +0.42 V; Cu(s) is the anode'
+                        ],
+                        correctAnswer: 'E°_cell = +1.10 V; Zn(s) is the anode',
+                        explanation: 'Answer A. Cu²⁺ has the higher reduction potential (+0.34 V) and is reduced at the cathode, while Zn is oxidized at the anode. E°_cell = E°_cathode − E°_anode = 0.34 V − (−0.76 V) = +1.10 V.'
+                    },
+                    {
+                        prompt: 'A chemical reaction has ΔH° > 0 and ΔS° > 0. Under what temperature condition is this reaction thermodynamically favorable (ΔG° < 0)?',
+                        options: [
+                            'At all temperatures',
+                            'At no temperature',
+                            'Only at relatively high temperatures where TΔS° > ΔH°',
+                            'Only at relatively low temperatures where TΔS° < ΔH°'
+                        ],
+                        correctAnswer: 'Only at relatively high temperatures where TΔS° > ΔH°',
+                        explanation: 'Answer C. Since ΔG° = ΔH° − TΔS°, when both ΔH° and ΔS° are positive, ΔG° becomes negative only at high T where the favorable −TΔS° term outweighs ΔH°.'
+                    }
+                ],
+                frq_short: {
+                    points: 2,
+                    prompt: 'A current of 2.50 A is passed through an aqueous solution of CuSO₄(aq) for 1930 seconds (F = 96,485 C/mol e⁻).\n(a) Calculate the moles of electrons passed through the electrolytic cell.\n(b) Calculate the mass of solid copper (molar mass = 63.55 g/mol) plated onto the cathode.',
+                    rubric: '(a) Q = I·t = (2.50 A)(1930 s) = 4825 C; mol e⁻ = 4825 C / 96485 C/mol = 0.0500 mol e⁻ (1 pt).\n(b) Since Cu²⁺ + 2 e⁻ → Cu, mol Cu = 0.0250 mol; mass Cu = 0.0250 mol × 63.55 g/mol = 1.59 g (1 pt).'
+                },
+                frq_long: {
+                    points: 4,
+                    prompt: 'Consider the galvanic cell represented by: Al(s) | Al³⁺(aq, 1.0 M) || Ag⁺(aq, 1.0 M) | Ag(s) at 298 K.\nGiven: Al³⁺(aq) + 3 e⁻ → Al(s) (E° = −1.66 V) and Ag⁺(aq) + e⁻ → Ag(s) (E° = +0.80 V).\n(a) Write the balanced net ionic equation for the spontaneous cell reaction.\n(b) Calculate E°_cell and ΔG° (in kJ/mol_rxn) for the reaction.\n(c) Indicate the direction of electron flow in the external wire and the direction of nitrate ion (NO₃⁻) migration from the salt bridge.\n(d) If the concentration of Ag⁺(aq) is decreased to 0.010 M while [Al³⁺] remains 1.0 M, predict whether E_cell will be greater than, less than, or equal to E°_cell. Justify your answer using Q and the Nernst equation.',
+                    rubric: '(a) Al(s) + 3 Ag⁺(aq) → Al³⁺(aq) + 3 Ag(s) (1 pt).\n(b) E°_cell = 0.80 − (−1.66) = +2.46 V; ΔG° = −nFE° = −(3)(96485)(2.46) / 1000 = −712 kJ/mol_rxn (1 pt).\n(c) Electrons flow from the Al anode to the Ag cathode; NO₃⁻ anions migrate toward the Al anode half-cell to balance accumulating Al³⁺ charge (1 pt).\n(d) Less than E°_cell, because decreasing [Ag⁺] increases Q = [Al³⁺]/[Ag⁺]³ > 1, making the −(RT/nF)lnQ term negative (1 pt).'
+                }
+            }
+        };
+
+        // =====================================================================
+        // 2. APPLICATION STATE & STORAGE SYNC
+        // =====================================================================
+        const STORAGE_KEYS = {
+            ASSESSMENT: 'apchem_checkins_assessment_v1',
+            SUBMISSIONS: 'apchem_checkins_submissions_v1',
+            GEMINI_KEY: 'apchem_checkins_gemini_key_v1'
+        };
+
+        function getStoredGeminiKey() {
+            try {
+                return localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateAiKeyStatusIndicator() {
+            const dot = document.getElementById('ai-key-status-dot');
+            if (!dot) return;
+            if (getStoredGeminiKey()) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                dot.title = 'Gemini AI API Key active';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-600';
+                dot.title = 'Using built-in CED question bank (click to add Gemini API key)';
+            }
+        }
+
+        function openAiSettingsModal() {
+            const modal = document.getElementById('ai-settings-modal');
+            const input = document.getElementById('gemini-api-key-input');
+            if (!modal || !input) return;
+            input.value = getStoredGeminiKey();
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAiSettingsModal() {
+            document.getElementById('ai-settings-modal')?.classList.add('hidden');
+        }
+
+        function saveGeminiApiKey() {
+            const val = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+            try {
+                if (val) {
+                    localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+                    showToast('Gemini API key saved locally in your browser.', 'success');
+                } else {
+                    localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+                    showToast('Using built-in AP Chemistry CED bank.', 'info');
+                }
+            } catch (e) {}
+            updateAiKeyStatusIndicator();
+            closeAiSettingsModal();
+        }
+
+        function clearGeminiApiKey() {
+            try {
+                localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+            } catch (e) {}
+            const input = document.getElementById('gemini-api-key-input');
+            if (input) input.value = '';
+            updateAiKeyStatusIndicator();
+            closeAiSettingsModal();
+            showToast('Gemini API key removed.', 'info');
+        }
+
+        // Builder State (Default: Unit 4 selected, all 9 topics selected, Quiz, 5 questions, Multiple choice)
+        const builderState = {
+            selectedUnits: new Set([4]),
+            selectedTopics: new Set(AP_CHEM_UNITS.find(u => u.unit === 4).topics.map(t => t.code)),
+            useAs: 'Quiz',
+            questionCount: 5,
+            selectedTypes: new Set(['mcq'])
+        };
+
+        let draftAssessmentData = null;
+        let inlineEditingIndex = null;
+        let lastStudentSubmission = null;
+        let isAnonymousMode = false;
+
+        function buildDefaultAssessment() {
+            const unit4Topics = AP_CHEM_UNITS.find(u => u.unit === 4).topics;
+            const questions = CED_QUESTION_BANK[4].mcq.map((q, idx) => ({
+                id: `q_default_${idx + 1}`,
+                topic: `${unit4Topics[idx % unit4Topics.length].code} ${unit4Topics[idx % unit4Topics.length].name}`,
+                type: 'mcq',
+                points: 1,
+                prompt: q.prompt,
+                options: [...q.options],
+                correctAnswer: q.correctAnswer,
+                explanation: q.explanation
+            }));
+            return {
+                title: 'Unit 4: Chemical Reactions — Quiz',
+                useAs: 'Quiz',
+                units: [4],
+                topicsLabel: '4.1–4.9 (All Unit 4 Topics)',
+                questions
+            };
+        }
+
+        function loadAssessment() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.ASSESSMENT);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const def = buildDefaultAssessment();
+            saveAssessment(def);
+            return def;
+        }
+
+        function saveAssessment(data) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ASSESSMENT, JSON.stringify(data));
+            } catch (e) {}
+            updateNavBadges();
+        }
+
+        function loadSubmissions() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {}
+            return [];
+        }
+
+        function saveSubmissions(list) {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(list));
+            } catch (e) {}
+            updateNavBadges();
+        }
+
+        // =====================================================================
+        // 3. NAVIGATION & UI HELPERS
+        // =====================================================================
+        function switchTab(tabName) {
+            ['build', 'student', 'results'].forEach(name => {
+                const view = document.getElementById(`view-${name}`);
+                const btn = document.getElementById(`tab-btn-${name}`);
+                if (!view || !btn) return;
+                if (name === tabName) {
+                    view.classList.remove('hidden');
+                    btn.classList.remove('border-transparent', 'text-zinc-400');
+                    btn.classList.add('border-lavender', 'text-white');
+                } else {
+                    view.classList.add('hidden');
+                    btn.classList.remove('border-lavender', 'text-white');
+                    btn.classList.add('border-transparent', 'text-zinc-400');
+                }
+            });
+
+            if (tabName === 'student') renderStudentView();
+            if (tabName === 'results') renderResultsView();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateNavBadges() {
+            const assessment = loadAssessment();
+            const subs = loadSubmissions();
+            const qPill = document.getElementById('tab-q-count-pill');
+            const rPill = document.getElementById('tab-res-count-pill');
+            const activeLbl = document.getElementById('active-assessment-label');
+            if (qPill) qPill.textContent = assessment.questions.length;
+            if (rPill) rPill.textContent = subs.length;
+            if (activeLbl) {
+                activeLbl.textContent = `${assessment.title} (${assessment.questions.length} question${assessment.questions.length === 1 ? '' : 's'})`;
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorClasses =
+                type === 'success' ? 'border-emerald-500/40 bg-surface text-emerald-200' :
+                type === 'error' ? 'border-rose-500/40 bg-surface text-rose-200' :
+                'border-lavender/40 bg-surface text-zinc-100';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${colorClasses} text-xs font-medium shadow-xl animate-fade-slide`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatChemHtml(str) {
+            // Preserve safe <sub>, <sup>, <i>, <br> tags while escaping unsafe tags
+            return String(str ?? '')
+                .replace(/<(?!\/?(sub|sup|i|b|br)\b)[^>]*>/gi, '')
+                .replace(/\n/g, '<br>');
+        }
+
+        // =====================================================================
+        // 4. STEP 1–3 BUILDER CONTROLS
+        // =====================================================================
+        function renderUnitsGrid() {
+            const grid = document.getElementById('units-grid');
+            if (!grid) return;
+            grid.innerHTML = AP_CHEM_UNITS.map(u => {
+                const isSelected = builderState.selectedUnits.has(u.unit);
+                const cardStyle = isSelected
+                    ? 'bg-lavender text-canvas border-lavender shadow-md shadow-lavender/10'
+                    : 'bg-surface text-zinc-200 border-borderSubtle hover:border-zinc-500';
+                const subTextStyle = isSelected ? 'text-canvas/80' : 'text-zinc-400';
+                return `
+                    <button type="button" onclick="toggleUnit(${u.unit})"
+                        class="text-left rounded-xl border p-3.5 transition-all flex flex-col justify-between min-h-[106px] cursor-pointer ${cardStyle}">
+                        <span class="text-[11px] font-medium ${subTextStyle}">Unit</span>
+                        <span class="font-serif text-3xl leading-none my-1.5">${u.unit}</span>
+                        <span class="text-[11px] leading-snug font-medium ${subTextStyle}">${u.shortTitle}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleUnit(unitNum) {
+            const unitObj = AP_CHEM_UNITS.find(u => u.unit === unitNum);
+            if (!unitObj) return;
+            if (builderState.selectedUnits.has(unitNum)) {
+                if (builderState.selectedUnits.size === 1) {
+                    showToast('Keep at least one unit selected.', 'info');
+                    return;
+                }
+                builderState.selectedUnits.delete(unitNum);
+                unitObj.topics.forEach(t => builderState.selectedTopics.delete(t.code));
+            } else {
+                builderState.selectedUnits.add(unitNum);
+                unitObj.topics.forEach(t => builderState.selectedTopics.add(t.code));
+            }
+            renderUnitsGrid();
+            renderTopicsSection();
+        }
+
+        function selectAllUnits() {
+            AP_CHEM_UNITS.forEach(u => {
+                builderState.selectedUnits.add(u.unit);
+                u.topics.forEach(t => builderState.selectedTopics.add(t.code));
+            });
+            renderUnitsGrid();
+            renderTopicsSection();
+        }
+
+        function renderTopicsSection() {
+            const container = document.getElementById('topics-container');
+            const counter = document.getElementById('topics-selected-counter');
+            if (!container) return;
+
+            const sortedUnits = Array.from(builderState.selectedUnits).sort((a, b) => a - b);
+            container.innerHTML = sortedUnits.map(unitNum => {
+                const u = AP_CHEM_UNITS.find(item => item.unit === unitNum);
+                const allUnitSelected = u.topics.every(t => builderState.selectedTopics.has(t.code));
+                return `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-serif text-lg text-white">${u.fullTitle}</h3>
+                            <button type="button" onclick="toggleAllTopicsInUnit(${u.unit}, ${!allUnitSelected})"
+                                class="text-xs text-zinc-400 hover:text-lavender transition-colors cursor-pointer">
+                                ${allUnitSelected ? 'Clear all' : 'Select all'}
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5">
+                            ${u.topics.map(t => {
+                                const checked = builderState.selectedTopics.has(t.code);
+                                return `
+                                    <label class="flex items-start gap-2.5 text-xs cursor-pointer group select-none">
+                                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTopic('${t.code}')"
+                                            class="mt-0.5 w-4 h-4 rounded accent-[#c8bef0] cursor-pointer">
+                                        <span class="font-mono text-zinc-500 group-hover:text-zinc-300 shrink-0">${t.code}</span>
+                                        <span class="${checked ? 'text-zinc-100' : 'text-zinc-400'} group-hover:text-white leading-snug">${t.name}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (counter) {
+                counter.textContent = `${builderState.selectedTopics.size} selected`;
+            }
+        }
+
+        function toggleTopic(code) {
+            if (builderState.selectedTopics.has(code)) {
+                builderState.selectedTopics.delete(code);
+            } else {
+                builderState.selectedTopics.add(code);
+            }
+            const counter = document.getElementById('topics-selected-counter');
+            if (counter) counter.textContent = `${builderState.selectedTopics.size} selected`;
+            renderTopicsSection();
+        }
+
+        function toggleAllTopicsInUnit(unitNum, shouldSelect) {
+            const u = AP_CHEM_UNITS.find(item => item.unit === unitNum);
+            if (!u) return;
+            u.topics.forEach(t => {
+                if (shouldSelect) builderState.selectedTopics.add(t.code);
+                else builderState.selectedTopics.delete(t.code);
+            });
+            renderTopicsSection();
+        }
+
+        function setAssessmentMode(mode) {
+            builderState.useAs = mode;
+            const quizBtn = document.getElementById('btn-mode-quiz');
+            const exitBtn = document.getElementById('btn-mode-exit');
+            const genLabel = document.getElementById('btn-generate-label');
+
+            if (mode === 'Quiz') {
+                quizBtn.className = 'px-4 py-2 rounded-md text-xs font-semibold bg-lavender text-canvas transition-colors cursor-pointer';
+                exitBtn.className = 'px-4 py-2 rounded-md text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer';
+            } else {
+                exitBtn.className = 'px-4 py-2 rounded-md text-xs font-semibold bg-lavender text-canvas transition-colors cursor-pointer';
+                quizBtn.className = 'px-4 py-2 rounded-md text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer';
+            }
+            if (genLabel) genLabel.textContent = `Draft ${mode}`;
+        }
+
+        function adjustQuestionCount(delta) {
+            builderState.questionCount = Math.max(1, Math.min(12, builderState.questionCount + delta));
+            const disp = document.getElementById('question-count-display');
+            if (disp) disp.textContent = builderState.questionCount;
+            updateFormatSummaryHint();
+        }
+
+        function toggleQuestionType(typeKey) {
+            if (builderState.selectedTypes.has(typeKey)) {
+                if (builderState.selectedTypes.size === 1) {
+                    showToast('Select at least one question type.', 'info');
+                    return;
+                }
+                builderState.selectedTypes.delete(typeKey);
+            } else {
+                builderState.selectedTypes.add(typeKey);
+            }
+
+            ['mcq', 'frq_short', 'frq_long'].forEach(k => {
+                const btn = document.getElementById(`btn-type-${k}`);
+                if (!btn) return;
+                if (builderState.selectedTypes.has(k)) {
+                    btn.className = 'px-3.5 py-2 rounded-full text-xs font-medium border border-lavender bg-lavender/15 text-lavender transition-all cursor-pointer';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer';
+                }
+            });
+            updateFormatSummaryHint();
+        }
+
+        function updateFormatSummaryHint() {
+            const hint = document.getElementById('format-summary-hint');
+            if (!hint) return;
+            const n = builderState.questionCount;
+            const labels = [];
+            if (builderState.selectedTypes.has('mcq')) labels.push('multiple-choice');
+            if (builderState.selectedTypes.has('frq_short')) labels.push('short FRQ');
+            if (builderState.selectedTypes.has('frq_long')) labels.push('long FRQ');
+            hint.textContent = `You'll get ${n} ${labels.join(' & ')} question${n === 1 ? '' : 's'}.`;
+        }
+
+        // =====================================================================
+        // 5. QUESTION GENERATION (GEMINI AI + BUILT-IN CED FALLBACK)
+        // =====================================================================
+        function getTopicMetadata(topicCode) {
+            const unitNum = parseInt(String(topicCode).split('.')[0], 10) || 4;
+            const u = AP_CHEM_UNITS.find(item => item.unit === unitNum) || AP_CHEM_UNITS[3];
+            const t = u.topics.find(item => item.code === topicCode) || u.topics[0];
+            return { unitNum: u.unit, code: t.code, name: t.name };
+        }
+
+        function buildQuestionForTopic(topicCode, qType, customNote = '', seedOffset = 0) {
+            const meta = getTopicMetadata(topicCode);
+            const unitBank = CED_QUESTION_BANK[meta.unitNum] || CED_QUESTION_BANK[4];
+            const uid = `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+            if (qType === 'mcq') {
+                const list = unitBank.mcq;
+                const picked = list[seedOffset % list.length];
+                return {
+                    id: uid,
+                    topic: `${meta.code} ${meta.name}`,
+                    type: 'mcq',
+                    points: 1,
+                    prompt: picked.prompt,
+                    options: [...picked.options],
+                    correctAnswer: picked.correctAnswer,
+                    explanation: picked.explanation
+                };
+            } else if (qType === 'frq_short') {
+                const picked = unitBank.frq_short;
+                return {
+                    id: uid,
+                    topic: `${meta.code} ${meta.name}`,
+                    type: 'frq_short',
+                    points: picked.points || 2,
+                    prompt: picked.prompt,
+                    rubric: picked.rubric
+                };
+            } else {
+                const picked = unitBank.frq_long;
+                return {
+                    id: uid,
+                    topic: `${meta.code} ${meta.name}`,
+                    type: 'frq_long',
+                    points: picked.points || 4,
+                    prompt: picked.prompt,
+                    rubric: picked.rubric
+                };
+            }
+        }
+
+        async function generateQuestionsWithGemini(topicCodes, typesList, count, customNote, apiKey) {
+            const topicDescriptions = topicCodes.map(c => {
+                const m = getTopicMetadata(c);
+                return `${m.code} ${m.name}`;
+            }).join('; ');
+
+            const requestedPlan = [];
+            for (let i = 0; i < count; i++) {
+                requestedPlan.push({
+                    index: i + 1,
+                    topic: topicCodes[i % topicCodes.length],
+                    type: typesList[i % typesList.length]
+                });
+            }
+
+            const systemPrompt = `You are an expert AP Chemistry teacher and College Board exam writer. Generate rigorous AP Chemistry CED-aligned assessment questions. Use valid HTML <sub> and <sup> tags for chemical formulas, charges, and states (e.g., H<sub>2</sub>O(<i>l</i>), Fe<sup>3+</sup>(<i>aq</i>), &rarr;, &rlhar;). For mcq questions, provide exactly 4 distinct options where correctAnswer matches one option verbatim, plus a detailed AP rationale explaining why the correct choice is right and why each distractor is wrong. For frq_short (2 pts) and frq_long (4 pts), include labeled sub-parts (a), (b)... in prompt and clear point-by-point scoring guidelines in rubric.`;
+
+            const userPrompt = `Generate ${count} AP Chemistry question(s) covering these CED topics: ${topicDescriptions}.
+Follow this exact question sequence: ${JSON.stringify(requestedPlan)}.
+${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                topic: { type: "STRING" },
+                                type: { type: "STRING", enum: ["mcq", "frq_short", "frq_long"] },
+                                points: { type: "INTEGER" },
+                                prompt: { type: "STRING" },
+                                options: { type: "ARRAY", items: { type: "STRING" } },
+                                correctAnswer: { type: "STRING" },
+                                explanation: { type: "STRING" },
+                                rubric: { type: "STRING" }
+                            },
+                            required: ["topic", "type", "points", "prompt"]
+                        }
+                    }
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Gemini API returned ${response.status}`);
+            }
+
+            const result = await response.json();
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) throw new Error('Empty response from Gemini');
+
+            const parsedList = JSON.parse(rawText);
+            if (!Array.isArray(parsedList) || parsedList.length === 0) {
+                throw new Error('Invalid question array from Gemini');
+            }
+
+            return parsedList.map((q, idx) => ({
+                id: `q_ai_${Date.now()}_${idx}`,
+                topic: q.topic || getTopicMetadata(topicCodes[idx % topicCodes.length]).code,
+                type: q.type || 'mcq',
+                points: q.points || (q.type === 'frq_long' ? 4 : (q.type === 'frq_short' ? 2 : 1)),
+                prompt: q.prompt || '',
+                options: Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Choice A', 'Choice B', 'Choice C', 'Choice D'],
+                correctAnswer: q.correctAnswer || (Array.isArray(q.options) ? q.options[0] : ''),
+                explanation: q.explanation || '',
+                rubric: q.rubric || ''
+            }));
+        }
+
+        async function draftAssessment() {
+            const topicsList = Array.from(builderState.selectedTopics);
+            if (topicsList.length === 0) {
+                showToast('Please select at least one topic in Step 2.', 'error');
+                return;
+            }
+            const typesList = Array.from(builderState.selectedTypes);
+            const count = builderState.questionCount;
+            const customNote = (document.getElementById('builder-notes')?.value || '').trim();
+            const sortedUnits = Array.from(builderState.selectedUnits).sort((a, b) => a - b);
+
+            const genBtn = document.getElementById('btn-generate-assessment');
+            const genLabel = document.getElementById('btn-generate-label');
+            const prevLabel = genLabel ? genLabel.textContent : `Draft ${builderState.useAs}`;
+            const apiKey = getStoredGeminiKey();
+
+            let questions = [];
+            let usedAi = false;
+
+            if (apiKey) {
+                if (genBtn) genBtn.disabled = true;
+                if (genLabel) genLabel.textContent = 'Generating with Gemini...';
+                try {
+                    questions = await generateQuestionsWithGemini(topicsList, typesList, count, customNote, apiKey);
+                    usedAi = true;
+                } catch (err) {
+                    console.warn('Gemini generation failed, falling back to local CED bank:', err);
+                    showToast('Gemini request failed — using built-in CED bank.', 'info');
+                } finally {
+                    if (genBtn) genBtn.disabled = false;
+                    if (genLabel) genLabel.textContent = prevLabel;
+                }
+            }
+
+            if (questions.length === 0) {
+                for (let i = 0; i < count; i++) {
+                    const topicCode = topicsList[i % topicsList.length];
+                    const qType = typesList[i % typesList.length];
+                    questions.push(buildQuestionForTopic(topicCode, qType, customNote, Math.floor(i / topicsList.length)));
+                }
+            }
+
+            const unitLabel = sortedUnits.length === 1
+                ? AP_CHEM_UNITS.find(u => u.unit === sortedUnits[0]).fullTitle
+                : `Units ${sortedUnits.join(', ')} Review`;
+
+            draftAssessmentData = {
+                title: `${unitLabel} — ${builderState.useAs}`,
+                useAs: builderState.useAs,
+                units: sortedUnits,
+                topicsLabel: topicsList.length <= 4
+                    ? topicsList.join(', ')
+                    : `${topicsList.slice(0, 3).join(', ')} (+${topicsList.length - 3} more)`,
+                questions
+            };
+
+            inlineEditingIndex = null;
+            renderDraftReview();
+            showToast(
+                usedAi
+                    ? `Generated ${questions.length} AI question${questions.length === 1 ? '' : 's'} with Gemini!`
+                    : `Drafted ${questions.length} question${questions.length === 1 ? '' : 's'}. Review and save below.`,
+                'success'
+            );
+        }
+
+        // =====================================================================
+        // 6. DRAFT REVIEW, INLINE EDIT, REPLACE, ADD & SAVE WORKFLOW
+        // =====================================================================
+        function renderDraftReview() {
+            const section = document.getElementById('draft-review-section');
+            const listEl = document.getElementById('draft-questions-list');
+            const titleEl = document.getElementById('draft-title-display');
+            const countBadge = document.getElementById('draft-count-badge');
+            const saveBtn = document.getElementById('btn-save-draft');
+
+            if (!draftAssessmentData) {
+                section?.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            titleEl.textContent = draftAssessmentData.title;
+            countBadge.textContent = `${draftAssessmentData.questions.length} question${draftAssessmentData.questions.length === 1 ? '' : 's'}`;
+            if (saveBtn) {
+                saveBtn.textContent = `Save ${draftAssessmentData.useAs.toLowerCase()}`;
+            }
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            listEl.innerHTML = draftAssessmentData.questions.map((q, idx) => {
+                const isEditing = inlineEditingIndex === idx;
+                const typeBadge = q.type === 'mcq' ? 'Multiple Choice • 1 pt' :
+                    q.type === 'frq_short' ? `Short FRQ • ${q.points} pts` : `Long FRQ • ${q.points} pts`;
+
+                if (isEditing) {
+                    return `
+                        <article class="rounded-2xl border border-lavender bg-surface p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-mono text-lavender font-semibold">Editing Question ${idx + 1} (${escapeHtml(q.topic)})</span>
+                                <button type="button" onclick="cancelInlineEdit()" class="text-xs text-zinc-400 hover:text-white cursor-pointer">Cancel</button>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-300 mb-1">Question Prompt</label>
+                                <textarea id="edit-q-prompt-${idx}" rows="4"
+                                    class="w-full rounded-xl border border-borderSubtle bg-canvas p-3 text-sm text-white focus:border-lavender focus:outline-none">${escapeHtml(q.prompt)}</textarea>
+                            </div>
+                            ${q.type === 'mcq' ? `
+                                <div class="space-y-2.5">
+                                    <label class="block text-xs font-medium text-zinc-300">Answer Choices (select radio for correct answer)</label>
+                                    ${(q.options || []).map((opt, oIdx) => `
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="radio" name="edit-q-correct-${idx}" value="${oIdx}" ${opt === q.correctAnswer ? 'checked' : ''}
+                                                class="accent-[#c8bef0] w-4 h-4 cursor-pointer">
+                                            <span class="font-mono text-xs text-zinc-400 w-4">${letters[oIdx]}</span>
+                                            <input id="edit-q-opt-${idx}-${oIdx}" type="text" value="${escapeHtml(opt)}"
+                                                class="flex-1 rounded-lg border border-borderSubtle bg-canvas px-3 py-2 text-xs text-white focus:border-lavender focus:outline-none">
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-300 mb-1">AP Rationale / Explanation</label>
+                                    <textarea id="edit-q-exp-${idx}" rows="3"
+                                        class="w-full rounded-xl border border-borderSubtle bg-canvas p-3 text-xs text-zinc-200 focus:border-lavender focus:outline-none">${escapeHtml(q.explanation || '')}</textarea>
+                                </div>
+                            ` : `
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-300 mb-1">AP Scoring Guidelines / Rubric</label>
+                                    <textarea id="edit-q-rubric-${idx}" rows="3"
+                                        class="w-full rounded-xl border border-borderSubtle bg-canvas p-3 text-xs text-zinc-200 focus:border-lavender focus:outline-none">${escapeHtml(q.rubric || '')}</textarea>
+                                </div>
+                            `}
+                            <div class="flex justify-end gap-2 pt-1">
+                                <button type="button" onclick="cancelInlineEdit()"
+                                    class="px-3.5 py-2 rounded-lg border border-borderSubtle bg-canvas text-xs text-zinc-300 cursor-pointer">Cancel</button>
+                                <button type="button" onclick="saveInlineEdit(${idx})"
+                                    class="px-4 py-2 rounded-lg bg-lavender text-canvas text-xs font-semibold cursor-pointer">Apply Changes</button>
+                            </div>
+                        </article>
+                    `;
+                }
+
+                return `
+                    <article class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs font-mono">
+                                <span class="px-2 py-0.5 rounded bg-canvas border border-borderSubtle text-lavender font-semibold">Q${idx + 1}</span>
+                                <span class="text-zinc-400">${escapeHtml(q.topic)}</span>
+                            </div>
+                            <span class="text-xs font-mono text-zinc-400">${typeBadge}</span>
+                        </div>
+
+                        <div class="text-sm sm:text-[15px] text-zinc-100 leading-relaxed chem-formula">
+                            ${formatChemHtml(q.prompt)}
+                        </div>
+
+                        ${q.type === 'mcq' ? `
+                            <div class="space-y-2.5 pt-1">
+                                ${(q.options || []).map((opt, oIdx) => {
+                                    const isCorrect = opt === q.correctAnswer;
+                                    const rowStyle = isCorrect
+                                        ? 'border-emerald-500/70 bg-emerald-950/35 text-emerald-100'
+                                        : 'border-borderSubtle bg-canvas/70 text-zinc-300';
+                                    const letterStyle = isCorrect ? 'text-emerald-400 font-bold' : 'text-zinc-500';
+                                    return `
+                                        <div class="rounded-xl border px-4 py-3 flex items-start gap-3.5 text-sm ${rowStyle}">
+                                            <span class="font-mono text-xs mt-0.5 ${letterStyle}">${letters[oIdx]}</span>
+                                            <span class="leading-relaxed chem-formula">${formatChemHtml(opt)}</span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+
+                            ${q.explanation ? `
+                                <div class="rounded-xl border-l-4 border-emerald-500 bg-canvas/90 px-4 py-3.5 text-xs text-zinc-300 leading-relaxed chem-formula">
+                                    ${formatChemHtml(q.explanation)}
+                                </div>
+                            ` : ''}
+                        ` : `
+                            <div class="rounded-xl border-l-4 border-emerald-500 bg-canvas/90 px-4 py-3.5 text-xs text-zinc-300 leading-relaxed space-y-1 chem-formula">
+                                <div class="font-mono text-[11px] uppercase tracking-wider text-emerald-400">AP Scoring Guidelines</div>
+                                <div>${formatChemHtml(q.rubric || '')}</div>
+                            </div>
+                        `}
+
+                        <!-- Action Buttons matching Screenshot 2 -->
+                        <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="replaceDraftQuestion(${idx})"
+                                class="px-3.5 py-2 rounded-lg border border-lavender/40 bg-canvas hover:bg-surfaceHover text-xs font-medium text-lavender transition-colors cursor-pointer">
+                                Replace this question
+                            </button>
+                            <button type="button" onclick="startInlineEdit(${idx})"
+                                class="px-3.5 py-2 rounded-lg border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-200 transition-colors cursor-pointer">
+                                Edit
+                            </button>
+                            <button type="button" onclick="removeDraftQuestion(${idx})"
+                                class="px-3.5 py-2 rounded-lg border border-rose-500/40 bg-canvas hover:bg-rose-500/10 text-xs font-medium text-rose-400 transition-colors cursor-pointer">
+                                Remove
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function startInlineEdit(idx) {
+            inlineEditingIndex = idx;
+            renderDraftReview();
+        }
+
+        function cancelInlineEdit() {
+            inlineEditingIndex = null;
+            renderDraftReview();
+        }
+
+        function saveInlineEdit(idx) {
+            if (!draftAssessmentData) return;
+            const q = draftAssessmentData.questions[idx];
+            const newPrompt = document.getElementById(`edit-q-prompt-${idx}`)?.value.trim();
+            if (newPrompt) q.prompt = newPrompt;
+
+            if (q.type === 'mcq') {
+                const updatedOpts = [];
+                (q.options || []).forEach((_, oIdx) => {
+                    const val = document.getElementById(`edit-q-opt-${idx}-${oIdx}`)?.value.trim();
+                    updatedOpts.push(val || `Option ${oIdx + 1}`);
+                });
+                q.options = updatedOpts;
+                const checkedRadio = document.querySelector(`input[name="edit-q-correct-${idx}"]:checked`);
+                const correctIdx = checkedRadio ? parseInt(checkedRadio.value, 10) : 0;
+                q.correctAnswer = q.options[correctIdx] || q.options[0];
+                q.explanation = document.getElementById(`edit-q-exp-${idx}`)?.value.trim() || '';
+            } else {
+                q.rubric = document.getElementById(`edit-q-rubric-${idx}`)?.value.trim() || '';
+            }
+
+            inlineEditingIndex = null;
+            renderDraftReview();
+            showToast(`Updated Question ${idx + 1}.`, 'success');
+        }
+
+        async function replaceDraftQuestion(idx) {
+            if (!draftAssessmentData) return;
+            const currentQ = draftAssessmentData.questions[idx];
+            const topicCode = (currentQ.topic || '4.2').split(' ')[0];
+            const apiKey = getStoredGeminiKey();
+
+            if (apiKey) {
+                showToast(`Generating replacement for Q${idx + 1}...`, 'info');
+                try {
+                    const aiQs = await generateQuestionsWithGemini([topicCode], [currentQ.type], 1, 'Make this a distinct problem from the previous question.', apiKey);
+                    if (aiQs && aiQs.length > 0) {
+                        draftAssessmentData.questions[idx] = aiQs[0];
+                        inlineEditingIndex = null;
+                        renderDraftReview();
+                        showToast(`Replaced Question ${idx + 1} with Gemini.`, 'success');
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            const replacement = buildQuestionForTopic(topicCode, currentQ.type, '', idx + Math.floor(Math.random() * 10) + 1);
+            draftAssessmentData.questions[idx] = replacement;
+            inlineEditingIndex = null;
+            renderDraftReview();
+            showToast(`Replaced Question ${idx + 1}.`, 'success');
+        }
+
+        function removeDraftQuestion(idx) {
+            if (!draftAssessmentData) return;
+            if (draftAssessmentData.questions.length <= 1) {
+                showToast('An assessment must have at least 1 question.', 'error');
+                return;
+            }
+            draftAssessmentData.questions.splice(idx, 1);
+            inlineEditingIndex = null;
+            renderDraftReview();
+            showToast('Removed question from draft.', 'info');
+        }
+
+        function toggleAddQuestionPanel(show) {
+            const panel = document.getElementById('add-question-panel');
+            const topicSelect = document.getElementById('add-q-topic');
+            if (!panel) return;
+            if (show) {
+                if (topicSelect) {
+                    const allTopics = AP_CHEM_UNITS.flatMap(u => u.topics);
+                    const defaultCode = Array.from(builderState.selectedTopics)[0] || '4.2';
+                    topicSelect.innerHTML = allTopics.map(t =>
+                        `<option value="${t.code}" ${t.code === defaultCode ? 'selected' : ''}>${t.code} ${t.name}</option>`
+                    ).join('');
+                }
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        async function confirmAddQuestion(useGenerator) {
+            if (!draftAssessmentData) return;
+            const topicCode = document.getElementById('add-q-topic')?.value || '4.2';
+            const qType = document.getElementById('add-q-type')?.value || 'mcq';
+            const note = document.getElementById('add-q-note')?.value.trim() || '';
+
+            if (useGenerator) {
+                const apiKey = getStoredGeminiKey();
+                if (apiKey) {
+                    const addBtn = document.getElementById('btn-confirm-add-ai');
+                    if (addBtn) addBtn.disabled = true;
+                    try {
+                        const aiQs = await generateQuestionsWithGemini([topicCode], [qType], 1, note, apiKey);
+                        if (aiQs && aiQs.length > 0) {
+                            draftAssessmentData.questions.push(aiQs[0]);
+                            toggleAddQuestionPanel(false);
+                            renderDraftReview();
+                            showToast('Generated and added new AI question.', 'success');
+                            return;
+                        }
+                    } catch (e) {
+                    } finally {
+                        if (addBtn) addBtn.disabled = false;
+                    }
+                }
+
+                const newQ = buildQuestionForTopic(topicCode, qType, note, draftAssessmentData.questions.length);
+                draftAssessmentData.questions.push(newQ);
+                toggleAddQuestionPanel(false);
+                renderDraftReview();
+                showToast('Generated and added new question.', 'success');
+            } else {
+                const meta = getTopicMetadata(topicCode);
+                const blankQ = {
+                    id: `q_custom_${Date.now()}`,
+                    topic: `${meta.code} ${meta.name}`,
+                    type: qType,
+                    points: qType === 'frq_long' ? 4 : (qType === 'frq_short' ? 2 : 1),
+                    prompt: 'Enter your AP Chemistry question prompt here...',
+                    options: ['Choice A', 'Choice B', 'Choice C', 'Choice D'],
+                    correctAnswer: 'Choice A',
+                    explanation: 'Answer A. Enter scoring rationale here.',
+                    rubric: '(a) 1 pt for setup; (b) 1 pt for justification.'
+                };
+                draftAssessmentData.questions.push(blankQ);
+                toggleAddQuestionPanel(false);
+                inlineEditingIndex = draftAssessmentData.questions.length - 1;
+                renderDraftReview();
+            }
+        }
+
+        function saveDraftAssessment(openShareAfter = false) {
+            if (!draftAssessmentData) return;
+            saveAssessment(draftAssessmentData);
+            draftAssessmentData = null;
+            inlineEditingIndex = null;
+            document.getElementById('draft-review-section')?.classList.add('hidden');
+            renderStudentView();
+            renderResultsView();
+            showToast('Saved assessment! Ready for Student View and sharing.', 'success');
+            if (openShareAfter) {
+                openShareModal();
+            }
+        }
+
+        function discardDraftAssessment() {
+            draftAssessmentData = null;
+            inlineEditingIndex = null;
+            document.getElementById('draft-review-section')?.classList.add('hidden');
+            showToast('Draft discarded.', 'info');
+        }
+
+        // =====================================================================
+        // 7. SHAREABLE STUDENT LINK & STANDALONE FILE EXPORT
+        // =====================================================================
+        function encodeAssessmentForUrl(assessmentObj) {
+            const compact = {
+                t: assessmentObj.title,
+                m: assessmentObj.useAs,
+                u: assessmentObj.units,
+                q: assessmentObj.questions.map(q => ({
+                    id: q.id,
+                    tp: q.topic,
+                    ty: q.type,
+                    pt: q.points,
+                    pr: q.prompt,
+                    op: q.options || [],
+                    ca: q.correctAnswer || '',
+                    ex: q.explanation || '',
+                    rb: q.rubric || ''
+                }))
+            };
+            const jsonStr = JSON.stringify(compact);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeAssessmentFromUrl(encoded) {
+            try {
+                let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const compact = JSON.parse(new TextDecoder().decode(bytes));
+                if (!compact || !Array.isArray(compact.q)) return null;
+                return {
+                    title: compact.t || 'AP Chemistry Check-In',
+                    useAs: compact.m || 'Quiz',
+                    units: compact.u || [4],
+                    topicsLabel: 'Shared Assessment',
+                    questions: compact.q.map((item, idx) => ({
+                        id: item.id || `q_shared_${idx}`,
+                        topic: item.tp || 'AP Chem',
+                        type: item.ty || 'mcq',
+                        points: item.pt || 1,
+                        prompt: item.pr || '',
+                        options: item.op || [],
+                        correctAnswer: item.ca || '',
+                        explanation: item.ex || '',
+                        rubric: item.rb || ''
+                    }))
+                };
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function getShareableStudentUrl() {
+            const assessment = loadAssessment();
+            const payload = encodeAssessmentForUrl(assessment);
+            const baseHref = window.location.href.split('#')[0].split('?')[0];
+            return `${baseHref}#quiz=${payload}`;
+        }
+
+        function openShareModal() {
+            const assessment = loadAssessment();
+            const modal = document.getElementById('share-modal');
+            const titleEl = document.getElementById('share-modal-title');
+            const metaEl = document.getElementById('share-modal-meta');
+            const inputEl = document.getElementById('share-link-input');
+            const sandboxNotice = document.getElementById('share-sandbox-notice');
+
+            if (!modal) return;
+            titleEl.textContent = assessment.title;
+            metaEl.textContent = `${assessment.questions.length} question${assessment.questions.length === 1 ? '' : 's'} • Shareable student link`;
+            const url = getShareableStudentUrl();
+            inputEl.value = url;
+
+            if (sandboxNotice) {
+                const isPreviewBlob = url.startsWith('blob:') || url.startsWith('about:') || window.location.protocol === 'file:';
+                sandboxNotice.classList.toggle('hidden', !isPreviewBlob);
+            }
+
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal')?.classList.add('hidden');
+        }
+
+        function copyShareLink() {
+            const inputEl = document.getElementById('share-link-input');
+            if (!inputEl) return;
+            inputEl.select();
+            inputEl.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Student link copied to clipboard!', 'success');
+            } catch (e) {
+                showToast('Select the link box and press Ctrl+C / Cmd+C to copy.', 'info');
+            }
+        }
+
+        function testShareLinkInPlace() {
+            const url = document.getElementById('share-link-input')?.value || '';
+            const hashPart = url.split('#')[1];
+            if (hashPart) {
+                window.location.hash = hashPart;
+                applySharedUrlIfPresent();
+            }
+            closeShareModal();
+        }
+
+        function applySharedUrlIfPresent() {
+            let encoded = '';
+            const hash = window.location.hash || '';
+            const search = window.location.search || '';
+            if (hash.includes('quiz=')) {
+                encoded = hash.split('quiz=')[1].split('&')[0];
+            } else if (search.includes('quiz=')) {
+                encoded = search.split('quiz=')[1].split('&')[0];
+            }
+            if (!encoded) return false;
+
+            const decoded = decodeAssessmentFromUrl(encoded);
+            if (!decoded || decoded.questions.length === 0) return false;
+
+            saveAssessment(decoded);
+            renderUnitsGrid();
+            renderTopicsSection();
+            updateNavBadges();
+            switchTab('student');
+            document.getElementById('shared-link-banner')?.classList.remove('hidden');
+            return true;
+        }
+
+        function downloadStandaloneStudentFile() {
+            const assessment = loadAssessment();
+            const safeJson = JSON.stringify(assessment).replace(/<\/script>/gi, '<\\/script>');
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(assessment.title)}</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-[#141218] text-[#e6e3ec] font-sans min-h-screen p-4 sm:p-8">
+<div class="max-w-3xl mx-auto space-y-6">
+  <div class="rounded-2xl border border-[#2e2b36] bg-[#1d1b22] p-6">
+    <span class="px-2.5 py-0.5 rounded text-xs font-mono bg-[#c8bef0]/15 text-[#c8bef0]">${escapeHtml(assessment.useAs)}</span>
+    <h1 class="text-2xl sm:text-3xl font-serif text-white mt-2">${escapeHtml(assessment.title)}</h1>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 pt-4 border-t border-[#2e2b36]">
+      <input id="st-name" type="text" placeholder="Student Full Name" class="rounded-xl border border-[#2e2b36] bg-[#141218] px-3.5 py-2.5 text-sm text-white">
+      <input id="st-block" type="text" placeholder="Class Period / Block" class="rounded-xl border border-[#2e2b36] bg-[#141218] px-3.5 py-2.5 text-sm text-white">
+    </div>
+  </div>
+  <div id="q-root" class="space-y-5"></div>
+  <button id="submit-btn" class="px-6 py-3 rounded-xl bg-[#c8bef0] text-[#141218] text-sm font-semibold cursor-pointer">Submit &amp; Check Answers</button>
+  <div id="res-box" class="hidden rounded-2xl border border-emerald-500/40 bg-[#1d1b22] p-6 space-y-4"></div>
+</div>
+<script>
+const QUIZ = ${safeJson};
+const letters = ['A','B','C','D','E'];
+const root = document.getElementById('q-root');
+QUIZ.questions.forEach((q, i) => {
+  const card = document.createElement('div');
+  card.className = 'rounded-2xl border border-[#2e2b36] bg-[#1d1b22] p-5 space-y-3';
+  let body = '<div class="text-xs font-mono text-[#c8bef0]">Q' + (i+1) + ' • ' + q.topic + '</div><div class="text-sm leading-relaxed">' + q.prompt + '</div>';
+  if (q.type === 'mcq') {
+    body += '<div class="space-y-2">' + q.options.map((o, oi) =>
+      '<label class="flex items-start gap-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-3 text-sm cursor-pointer"><input type="radio" name="q_'+i+'" value="'+oi+'" class="mt-1"><span><strong>'+letters[oi]+'.</strong> '+o+'</span></label>'
+    ).join('') + '</div>';
+  } else {
+    body += '<textarea id="frq_'+i+'" rows="4" placeholder="Enter your AP Chemistry response..." class="w-full rounded-xl border border-[#2e2b36] bg-[#141218] p-3 text-sm text-white"></textarea>';
+  }
+  card.innerHTML = body;
+  root.appendChild(card);
+});
+document.getElementById('submit-btn').onclick = () => {
+  const name = document.getElementById('st-name').value.trim() || 'Student';
+  let earned = 0, total = 0, html = '<h2 class="text-xl font-serif text-white">Results for ' + name + '</h2>';
+  QUIZ.questions.forEach((q, i) => {
+    total += q.points;
+    if (q.type === 'mcq') {
+      const sel = document.querySelector('input[name="q_'+i+'"]:checked');
+      const ans = sel ? q.options[parseInt(sel.value,10)] : '(No answer)';
+      const ok = ans === q.correctAnswer;
+      if (ok) earned += q.points;
+      html += '<div class="p-4 rounded-xl border '+(ok?'border-emerald-500/40 bg-emerald-950/20':'border-rose-500/40 bg-rose-950/20')+' text-xs space-y-1"><div><strong>Q'+(i+1)+':</strong> '+(ok?'Correct':'Incorrect')+'</div><div>Your answer: '+ans+'</div><div>Correct answer: '+q.correctAnswer+'</div><div class="text-zinc-300 pt-1">'+(q.explanation||'')+'</div></div>';
+    } else {
+      const txt = (document.getElementById('frq_'+i)?.value || '').trim();
+      if (txt.length >= 15) earned += q.points;
+      html += '<div class="p-4 rounded-xl border border-[#2e2b36] bg-[#141218] text-xs space-y-1"><div><strong>Q'+(i+1)+' (FRQ Self-Check):</strong></div><div class="text-emerald-300">Rubric: '+(q.rubric||'')+'</div></div>';
+    }
+  });
+  const box = document.getElementById('res-box');
+  box.innerHTML = '<div class="text-2xl font-serif text-[#c8bef0]">Score: ' + earned + ' / ' + total + '</div>' + html;
+  box.classList.remove('hidden');
+};
+<\/script>
+</body>
+</html>`;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'AP_Chem_Student_CheckIn.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded standalone student HTML file.', 'success');
+        }
+
+        // =====================================================================
+        // 8. STUDENT VIEW RENDERING & SUBMISSION SCORING
+        // =====================================================================
+        function insertChemSymbol(textareaId, symbol) {
+            const ta = document.getElementById(textareaId);
+            if (!ta) return;
+            const start = ta.selectionStart || 0;
+            const end = ta.selectionEnd || 0;
+            ta.value = ta.value.slice(0, start) + symbol + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + symbol.length;
+        }
+
+        function renderStudentView() {
+            const assessment = loadAssessment();
+            const titleEl = document.getElementById('student-assessment-title');
+            const modeBadge = document.getElementById('student-mode-badge');
+            const unitsBadge = document.getElementById('student-units-badge');
+            const metaEl = document.getElementById('student-assessment-meta');
+            const container = document.getElementById('student-questions-container');
+
+            if (!container) return;
+            const totalPts = assessment.questions.reduce((acc, q) => acc + (q.points || 1), 0);
+            titleEl.textContent = assessment.title;
+            modeBadge.textContent = assessment.useAs;
+            unitsBadge.textContent = assessment.topicsLabel || '';
+            metaEl.textContent = `${assessment.questions.length} question${assessment.questions.length === 1 ? '' : 's'} • ${totalPts} point${totalPts === 1 ? '' : 's'} total`;
+
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const chemButtons = ['→', '⇌', 'Δ', '°', '⁺', '⁻', '²⁺', '³⁺', '₂', '₃', '₄'];
+
+            container.innerHTML = assessment.questions.map((q, idx) => {
+                if (q.type === 'mcq') {
+                    return `
+                        <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-lavender font-semibold">Question ${idx + 1} <span class="text-zinc-500 font-normal">• ${escapeHtml(q.topic)}</span></span>
+                                <span class="text-zinc-400">1 pt</span>
+                            </div>
+                            <div class="text-sm sm:text-[15px] text-zinc-100 leading-relaxed chem-formula">${formatChemHtml(q.prompt)}</div>
+                            <div class="space-y-2.5 pt-1">
+                                ${(q.options || []).map((opt, oIdx) => `
+                                    <label class="flex items-start gap-3.5 rounded-xl border border-borderSubtle bg-canvas/80 hover:border-lavender/60 px-4 py-3 text-sm text-zinc-200 cursor-pointer transition-colors">
+                                        <input type="radio" name="student_q_${idx}" value="${oIdx}" class="mt-1 accent-[#c8bef0] w-4 h-4 cursor-pointer">
+                                        <span class="font-mono text-xs text-zinc-500 mt-0.5">${letters[oIdx]}</span>
+                                        <span class="leading-relaxed chem-formula">${formatChemHtml(opt)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const taId = `student_frq_${idx}`;
+                    return `
+                        <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-lavender font-semibold">Question ${idx + 1} <span class="text-zinc-500 font-normal">• ${escapeHtml(q.topic)}</span></span>
+                                <span class="text-zinc-400">${q.type === 'frq_long' ? 'Long FRQ' : 'Short FRQ'} • ${q.points} pts</span>
+                            </div>
+                            <div class="text-sm sm:text-[15px] text-zinc-100 leading-relaxed chem-formula">${formatChemHtml(q.prompt)}</div>
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[11px] font-mono text-zinc-500 mr-1">Chem Pad:</span>
+                                    ${chemButtons.map(sym => `
+                                        <button type="button" onclick="insertChemSymbol('${taId}', '${sym}')"
+                                            class="px-2 py-1 rounded bg-canvas hover:bg-surfaceHover border border-borderSubtle text-xs font-mono text-zinc-200 cursor-pointer">${sym}</button>
+                                    `).join('')}
+                                </div>
+                                <textarea id="${taId}" rows="${q.type === 'frq_long' ? 6 : 4}"
+                                    placeholder="Show your chemical reasoning, equations, and calculations clearly..."
+                                    class="w-full rounded-xl border border-borderSubtle bg-canvas p-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-lavender focus:outline-none"></textarea>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function handleStudentSubmit(event) {
+            event.preventDefault();
+            const studentName = (document.getElementById('student-name')?.value || '').trim();
+            if (!studentName) {
+                showToast('Please enter your name before submitting.', 'error');
+                document.getElementById('student-name')?.focus();
+                return;
+            }
+
+            const block = document.getElementById('student-block')?.value || 'Period 1';
+            const assessment = loadAssessment();
+            let earnedPoints = 0;
+            let totalPoints = 0;
+            const results = [];
+
+            for (let idx = 0; idx < assessment.questions.length; idx++) {
+                const q = assessment.questions[idx];
+                const pts = q.points || 1;
+                totalPoints += pts;
+
+                if (q.type === 'mcq') {
+                    const checked = document.querySelector(`input[name="student_q_${idx}"]:checked`);
+                    if (!checked) {
+                        showToast(`Please select an answer for Question ${idx + 1}.`, 'error');
+                        return;
+                    }
+                    const chosenOpt = q.options[parseInt(checked.value, 10)];
+                    const isCorrect = chosenOpt === q.correctAnswer;
+                    if (isCorrect) earnedPoints += pts;
+                    results.push({
+                        questionId: q.id,
+                        topic: q.topic,
+                        type: 'mcq',
+                        studentAnswer: chosenOpt,
+                        correctAnswer: q.correctAnswer,
+                        isCorrect,
+                        earned: isCorrect ? pts : 0,
+                        maxPoints: pts,
+                        explanation: q.explanation || ''
+                    });
+                } else {
+                    const text = (document.getElementById(`student_frq_${idx}`)?.value || '').trim();
+                    if (!text) {
+                        showToast(`Please enter a response for Question ${idx + 1}.`, 'error');
+                        return;
+                    }
+                    // Heuristic completion check + AP rubric self-scoring display
+                    const earned = text.length >= 25 ? pts : Math.max(1, Math.floor(pts / 2));
+                    earnedPoints += earned;
+                    results.push({
+                        questionId: q.id,
+                        topic: q.topic,
+                        type: q.type,
+                        studentAnswer: text,
+                        correctAnswer: q.rubric || '',
+                        isCorrect: earned === pts,
+                        earned,
+                        maxPoints: pts,
+                        explanation: q.rubric || ''
+                    });
+                }
+            }
+
+            const submission = {
+                id: `sub_${Date.now()}`,
+                studentName,
+                block,
+                timestamp: new Date().toISOString(),
+                assessmentTitle: assessment.title,
+                earnedPoints,
+                totalPoints,
+                percent: Math.round((earnedPoints / Math.max(1, totalPoints)) * 100),
+                results
+            };
+
+            const existing = loadSubmissions();
+            existing.unshift(submission);
+            saveSubmissions(existing);
+            lastStudentSubmission = submission;
+
+            // Render immediate feedback
+            const fbPanel = document.getElementById('student-feedback-panel');
+            document.getElementById('feedback-heading').textContent = `Results for ${studentName} (${block})`;
+            document.getElementById('feedback-score-big').textContent = `${earnedPoints} / ${totalPoints}`;
+            document.getElementById('feedback-percent-badge').textContent = `${submission.percent}% Score`;
+
+            document.getElementById('feedback-breakdown-list').innerHTML = results.map((r, i) => `
+                <div class="rounded-xl border ${r.isCorrect ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-rose-500/40 bg-rose-950/20'} p-4 space-y-2 text-xs">
+                    <div class="flex items-center justify-between font-mono">
+                        <span class="font-semibold ${r.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                            Question ${i + 1} (${escapeHtml(r.topic)}) — ${r.earned}/${r.maxPoints} pt
+                        </span>
+                        <span>${r.isCorrect ? 'Mastered' : 'Review Needed'}</span>
+                    </div>
+                    <div class="text-zinc-300 chem-formula"><strong>Your response:</strong> ${formatChemHtml(r.studentAnswer)}</div>
+                    ${r.type === 'mcq' ? `<div class="text-emerald-200 chem-formula"><strong>Correct answer:</strong> ${formatChemHtml(r.correctAnswer)}</div>` : ''}
+                    ${r.explanation ? `<div class="text-zinc-400 pt-1 border-t border-borderSubtle/60 leading-relaxed chem-formula">${formatChemHtml(r.explanation)}</div>` : ''}
+                </div>
+            `).join('');
+
+            fbPanel.classList.remove('hidden');
+            fbPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Response submitted and recorded!', 'success');
+        }
+
+        function resetStudentAttempt() {
+            document.getElementById('student-quiz-form')?.reset();
+            const nameInput = document.getElementById('student-name');
+            if (nameInput) nameInput.value = '';
+            document.getElementById('student-feedback-panel')?.classList.add('hidden');
+        }
+
+        function downloadStudentReceiptJson() {
+            if (!lastStudentSubmission) return;
+            const blob = new Blob([JSON.stringify(lastStudentSubmission, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${lastStudentSubmission.studentName.replace(/\s+/g, '_')}_APChem_Result.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // =====================================================================
+        // 9. RESULTS DASHBOARD, SAMPLE DATA & CSV EXPORT
+        // =====================================================================
+        function toggleAnonymousMode() {
+            isAnonymousMode = !isAnonymousMode;
+            const lbl = document.getElementById('anon-btn-label');
+            if (lbl) lbl.textContent = isAnonymousMode ? 'Show Names' : 'Hide Names';
+            renderResultsView();
+        }
+
+        function loadSampleSubmissions() {
+            const assessment = loadAssessment();
+            const sampleRoster = [
+                { name: 'Maya Lin', block: 'Period 1', accuracy: 1.0 },
+                { name: 'Jordan Alvarez', block: 'Period 1', accuracy: 0.8 },
+                { name: 'Priya Patel', block: 'Period 2', accuracy: 1.0 },
+                { name: 'Ethan Brooks', block: 'Period 2', accuracy: 0.6 },
+                { name: 'Sofia Morales', block: 'Period 4', accuracy: 0.8 },
+                { name: 'Caleb Kim', block: 'Period 4', accuracy: 0.4 },
+                { name: 'Amina Hassan', block: 'Period 6', accuracy: 1.0 },
+                { name: 'Liam O’Connor', block: 'Period 6', accuracy: 0.6 }
+            ];
+
+            const generated = sampleRoster.map((st, sIdx) => {
+                let earned = 0;
+                let total = 0;
+                const results = assessment.questions.map((q, qIdx) => {
+                    const pts = q.points || 1;
+                    total += pts;
+                    const hit = ((sIdx + qIdx) % 5) / 5 < st.accuracy;
+                    if (hit) earned += pts;
+                    return {
+                        questionId: q.id,
+                        topic: q.topic,
+                        type: q.type,
+                        studentAnswer: hit ? (q.correctAnswer || 'Complete AP explanation') : (q.options?.[0] || 'Partial response'),
+                        correctAnswer: q.correctAnswer || '',
+                        isCorrect: hit,
+                        earned: hit ? pts : 0,
+                        maxPoints: pts
+                    };
+                });
+                return {
+                    id: `sample_${Date.now()}_${sIdx}`,
+                    studentName: st.name,
+                    block: st.block,
+                    timestamp: new Date().toISOString(),
+                    assessmentTitle: assessment.title,
+                    earnedPoints: earned,
+                    totalPoints: total,
+                    percent: Math.round((earned / Math.max(1, total)) * 100),
+                    results
+                };
+            });
+
+            saveSubmissions(generated);
+            renderResultsView();
+            showToast('Loaded 8 sample student responses.', 'success');
+        }
+
+        function clearAllSubmissions() {
+            saveSubmissions([]);
+            renderResultsView();
+            showToast('Cleared all submissions.', 'info');
+        }
+
+        function renderResultsView() {
+            const assessment = loadAssessment();
+            const allSubs = loadSubmissions();
+            const blockFilter = document.getElementById('results-block-filter')?.value || 'ALL';
+            const subs = blockFilter === 'ALL' ? allSubs : allSubs.filter(s => s.block === blockFilter);
+
+            document.getElementById('results-title').textContent = `Results — ${assessment.title}`;
+            document.getElementById('kpi-submissions').textContent = subs.length;
+            document.getElementById('roster-count-label').textContent = `${subs.length} response${subs.length === 1 ? '' : 's'}`;
+
+            const barsContainer = document.getElementById('item-analysis-bars');
+            const tbody = document.getElementById('roster-table-body');
+
+            if (subs.length === 0) {
+                document.getElementById('kpi-average').textContent = '—';
+                document.getElementById('kpi-mastery').textContent = '—';
+                document.getElementById('kpi-focus-topic').textContent = '—';
+                barsContainer.innerHTML = '<p class="text-xs text-zinc-500">No submissions for this filter yet. Students can complete the check-in in Student View or click "Load Sample Data".</p>';
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-zinc-500">Waiting for student submissions...</td></tr>';
+                return;
+            }
+
+            const avgPct = Math.round(subs.reduce((acc, s) => acc + s.percent, 0) / subs.length);
+            const masteryCount = subs.filter(s => s.percent >= 75).length;
+            document.getElementById('kpi-average').textContent = `${avgPct}%`;
+            document.getElementById('kpi-mastery').textContent = `${masteryCount}/${subs.length}`;
+
+            // Item Analysis per Question
+            let lowestPct = 101;
+            let lowestTopic = '—';
+
+            barsContainer.innerHTML = assessment.questions.map((q, idx) => {
+                let correctHits = 0;
+                subs.forEach(s => {
+                    const r = s.results?.[idx];
+                    if (r && r.isCorrect) correctHits++;
+                });
+                const pct = Math.round((correctHits / subs.length) * 100);
+                if (pct < lowestPct) {
+                    lowestPct = pct;
+                    lowestTopic = `Q${idx + 1} (${q.topic.split(' ')[0]})`;
+                }
+                const barColor = pct >= 75 ? 'bg-emerald-400' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-400';
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-medium text-zinc-200">Q${idx + 1} <span class="text-zinc-400 font-mono">(${escapeHtml(q.topic)})</span></span>
+                            <span class="font-mono text-zinc-300">${correctHits}/${subs.length} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                            <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('kpi-focus-topic').textContent = lowestTopic;
+
+            // Roster Table
+            tbody.innerHTML = subs.map((s, sIdx) => {
+                const displayName = isAnonymousMode ? `Student #${sIdx + 1}` : escapeHtml(s.studentName);
+                const badges = (s.results || []).map((r, qIdx) =>
+                    `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-[11px] font-mono font-semibold ${r.isCorrect ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'}" title="Q${qIdx + 1}: ${r.isCorrect ? 'Correct' : 'Incorrect'}">Q${qIdx + 1}</span>`
+                ).join(' ');
+                return `
+                    <tr class="hover:bg-surfaceHover/50 transition-colors">
+                        <td class="py-3 px-4 font-medium text-zinc-100">${displayName}</td>
+                        <td class="py-3 px-4 text-xs font-mono text-zinc-400">${escapeHtml(s.block)}</td>
+                        <td class="py-3 px-4 font-mono text-xs">
+                            <span class="text-lavender font-semibold">${s.earnedPoints}/${s.totalPoints}</span>
+                            <span class="text-zinc-500 ml-1">(${s.percent}%)</span>
+                        </td>
+                        <td class="py-3 px-4"><div class="flex flex-wrap gap-1.5">${badges}</div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportResultsCsv() {
+            const subs = loadSubmissions();
+            if (subs.length === 0) {
+                showToast('No submissions to export yet.', 'info');
+                return;
+            }
+            const assessment = loadAssessment();
+            const headers = ['Student Name', 'Period', 'Earned Points', 'Total Points', 'Percent', ...assessment.questions.map((_, i) => `Q${i + 1}`)];
+            const rows = subs.map(s => [
+                `"${s.studentName.replace(/"/g, '""')}"`,
+                `"${s.block}"`,
+                s.earnedPoints,
+                s.totalPoints,
+                `${s.percent}%`,
+                ...assessment.questions.map((_, i) => s.results?.[i]?.earned ?? 0)
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'AP_Chem_CheckIn_Results.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported CSV gradebook file.', 'success');
+        }
+
+        // =====================================================================
+        // 10. INITIALIZATION
+        // =====================================================================
+        window.addEventListener('hashchange', () => {
+            applySharedUrlIfPresent();
+        });
+
+        window.onload = function () {
+            updateAiKeyStatusIndicator();
+            if (!applySharedUrlIfPresent()) {
+                renderUnitsGrid();
+                renderTopicsSection();
+                updateNavBadges();
+                renderStudentView();
+                renderResultsView();
+            }
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        };
+    </script>
+</body>
+</html>
