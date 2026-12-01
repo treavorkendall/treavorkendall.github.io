@@ -703,3 +703,112 @@
     }
   ]
 }
+[
+  {
+    "unit": 5,
+    "topicCode": "5.1",
+    "topicName": "5.1 Reaction Rates",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "Initial rate data for the reaction 2 NO(g) + Cl₂(g) → 2 NOCl(g) at 298 K are recorded in the table below. What is the experimental rate law?",
+    "table": {
+      "headers": [
+        "Trial",
+        "[NO]₀ (M)",
+        "[Cl₂]₀ (M)",
+        "Initial Rate (M·s⁻¹)"
+      ],
+      "rows": [
+        [
+          "1",
+          "0.10",
+          "0.10",
+          "1.8 × 10⁻²"
+        ],
+        [
+          "2",
+          "0.10",
+          "0.20",
+          "3.6 × 10⁻²"
+        ],
+        [
+          "3",
+          "0.20",
+          "0.20",
+          "1.44 × 10⁻¹"
+        ]
+      ]
+    },
+    "options": [
+      "Rate = k[NO][Cl₂]",
+      "Rate = k[NO]²[Cl₂]",
+      "Rate = k[NO][Cl₂]²",
+      "Rate = k[NO]²[Cl₂]²"
+    ],
+    "correctAnswer": "Rate = k[NO]²[Cl₂]",
+    "explanation": "Answer B. Comparing Trials 1 and 2, doubling [Cl₂] doubles the rate (first order in Cl₂). Comparing Trials 2 and 3, doubling [NO] quadruples the rate from 0.036 to 0.144 M·s⁻¹ (second order in NO)."
+  },
+  {
+    "unit": 5,
+    "topicCode": "5.11",
+    "topicName": "5.11 Catalysis",
+    "difficulty": "medium",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "Initial rate data for the reaction 2 NO(g) + Cl₂(g) → 2 NOCl(g) at 298 K are recorded in the table below. What is the experimental rate law?",
+    "table": {
+      "headers": [
+        "Trial",
+        "[NO]₀ (M)",
+        "[Cl₂]₀ (M)",
+        "Initial Rate (M·s⁻¹)"
+      ],
+      "rows": [
+        [
+          "1",
+          "0.10",
+          "0.10",
+          "1.8 × 10⁻²"
+        ],
+        [
+          "2",
+          "0.10",
+          "0.20",
+          "3.6 × 10⁻²"
+        ],
+        [
+          "3",
+          "0.20",
+          "0.20",
+          "1.44 × 10⁻¹"
+        ]
+      ]
+    },
+    "options": [
+      "Rate = k[NO][Cl₂]",
+      "Rate = k[NO]²[Cl₂]",
+      "Rate = k[NO][Cl₂]²",
+      "Rate = k[NO]²[Cl₂]²"
+    ],
+    "correctAnswer": "Rate = k[NO]²[Cl₂]",
+    "explanation": "Answer B. Comparing Trials 1 and 2, doubling [Cl₂] doubles the rate (first order in Cl₂). Comparing Trials 2 and 3, doubling [NO] quadruples the rate from 0.036 to 0.144 M·s⁻¹ (second order in NO)."
+  },
+  {
+    "unit": 5,
+    "topicCode": "5.1",
+    "topicName": "5.1 Reaction Rates",
+    "difficulty": "easy",
+    "type": "mcq",
+    "points": 1,
+    "prompt": "A reaction is first order with respect to reactant X. If the initial concentration of X is 0.80 M and its half-life is 15 minutes, what will the concentration of X be after 45 minutes?",
+    "options": [
+      "0.40 M",
+      "0.20 M",
+      "0.10 M",
+      "0.050 M"
+    ],
+    "correctAnswer": "0.10 M",
+    "explanation": "Answer C. 45 minutes corresponds to 3 half-lives (45 / 15 = 3). After 3 half-lives, [X] = 0.80 M × (1/2)³ = 0.10 M."
+  }
+]
