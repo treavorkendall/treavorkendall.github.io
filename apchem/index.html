@@ -173,172 +173,153 @@
                             <p class="text-[11px] text-zinc-500">
                                 Place <code class="font-mono text-zinc-300">questions.json</code> alongside <code class="font-mono text-zinc-300">index.html</code> on GitHub Pages.
                             </p>
-                            <button type="button" onclick="downloadStarterBankJson()"
-                                class="px-3 py-1.5 rounded-lg bg-lavender/15 hover:bg-lavender hover:text-canvas border border-lavender/30 text-lavender text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download Starter questions.json</span>
-                            </button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-700 border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                                    title="Load an existing questions.json file from your computer before merging">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5 text-lavender"></i>
+                                    <span>Import Local JSON</span>
+                                    <input type="file" accept=".json,application/json" class="hidden" onchange="importLocalBankJson(event)">
+                                </label>
+                                <button type="button" onclick="downloadStarterBankJson()"
+                                    class="px-3 py-1.5 rounded-lg bg-lavender/15 hover:bg-lavender hover:text-canvas border border-lavender/30 text-lavender text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                    <span>Download Full questions.json</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Optional Gemini API Key -->
-                    <div>
-                        <label for="gemini-api-key-input" class="block text-xs font-semibold text-zinc-300 mb-1.5">
-                            Optional Gemini API Key <span class="font-normal text-zinc-500">(saved only in your browser)</span>
+                    <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
+                        <label for="gemini-api-key-input" class="block text-xs font-semibold text-zinc-200">
+                            Optional Gemini API Key <span class="font-normal text-zinc-500">(stored only in your browser)</span>
                         </label>
                         <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..."
-                            class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-zinc-600 focus:border-lavender focus:outline-none">
+                            class="w-full rounded-lg border border-borderSubtle bg-surface px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 focus:border-lavender focus:outline-none">
+                        <p class="text-[11px] text-zinc-500">
+                            Leave blank to pull exclusively from your <code class="font-mono text-zinc-300">questions.json</code> repository and built-in CED bank.
+                        </p>
                     </div>
-                </div>
 
-                <div class="mt-5 pt-4 border-t border-borderSubtle flex items-center justify-between gap-2">
-                    <button type="button" onclick="clearGeminiApiKey()"
-                        class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 cursor-pointer">
-                        Clear API Key
-                    </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeAiSettingsModal()"
-                            class="px-3.5 py-2 rounded-xl bg-canvas border border-borderSubtle text-zinc-300 text-xs font-medium cursor-pointer">
-                            Cancel
+                    <div class="flex items-center justify-between pt-1">
+                        <button type="button" onclick="clearGeminiApiKey()"
+                            class="px-3.5 py-2 rounded-xl border border-rose-500/40 text-xs font-medium text-rose-400 hover:bg-rose-500/10 cursor-pointer">
+                            Clear API Key
                         </button>
-                        <button type="button" onclick="saveGeminiApiKey()"
-                            class="px-4 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold cursor-pointer">
-                            Save Settings
-                        </button>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="closeAiSettingsModal()"
+                                class="px-4 py-2 rounded-xl border border-borderSubtle text-xs text-zinc-300 hover:text-white cursor-pointer">
+                                Cancel
+                            </button>
+                            <button type="button" onclick="saveGeminiApiKey()"
+                                class="px-4 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold cursor-pointer">
+                                Save Settings
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Share Link & Student File Modal -->
+        <!-- Share Link Modal -->
         <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-            <div class="bg-surface rounded-2xl max-w-xl w-full p-6 border border-borderSubtle shadow-2xl animate-fade-slide">
+            <div class="bg-surface rounded-2xl max-w-lg w-full p-6 border border-borderSubtle shadow-2xl animate-fade-slide">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-lavender/15 text-lavender border border-lavender/30">
-                            Share Active Assessment
+                            Share Assessment
                         </span>
-                        <h3 id="share-modal-title" class="font-serif text-2xl text-white mt-2">
-                            Unit 4: Chemical Reactions — Quiz
-                        </h3>
-                        <p id="share-modal-meta" class="text-xs text-zinc-400 mt-1">
-                            5 questions • Ready for students
-                        </p>
+                        <h3 id="share-modal-title" class="font-serif text-2xl text-white mt-2">Unit 4: Chemical Reactions — Quiz</h3>
+                        <p id="share-modal-meta" class="text-xs text-zinc-400 mt-1">5 questions • Shareable student link</p>
                     </div>
                     <button type="button" onclick="closeShareModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-surfaceHover cursor-pointer">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
 
-                <!-- Sandbox / Blob Notice (shown automatically if running in preview frame) -->
-                <div id="share-sandbox-notice" class="hidden mt-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                    <div class="font-semibold text-amber-300 flex items-center gap-1.5">
-                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
-                        <span>Preview Frame Detected (blob URL)</span>
+                <div class="mt-4 space-y-4">
+                    <div id="share-sandbox-notice" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/25 p-3 text-xs text-amber-200 leading-relaxed">
+                        <strong>Tip:</strong> You are currently previewing from a local/temporary URL. Once hosted on GitHub Pages (<code class="font-mono">index.html</code>), this link works directly for students—or you can download the standalone HTML file below.
                     </div>
-                    <p class="mt-1 text-amber-200/90">
-                        You are currently viewing this app in a temporary browser preview. Once you host this HTML file on <strong>GitHub Pages</strong> (as <code class="font-mono">index.html</code>), the link below will start with <code class="font-mono">https://</code> and open directly on student devices. Or use <strong>Download Standalone .html File</strong> below to attach directly in Google Classroom / Canvas right now.
-                    </p>
-                </div>
 
-                <!-- Shareable URL Box -->
-                <div class="mt-5">
-                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">
-                        Direct Student Link (opens Student View with your exact questions)
-                    </label>
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <input id="share-link-input" type="text" readonly
-                            class="flex-1 rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 font-mono text-xs text-zinc-300 focus:border-lavender focus:outline-none">
-                        <div class="flex items-center gap-2">
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-zinc-200">Direct Student Link</label>
+                        <div class="flex gap-2">
+                            <input id="share-link-input" type="text" readonly
+                                class="flex-1 rounded-xl border border-borderSubtle bg-canvas px-3 py-2.5 font-mono text-xs text-zinc-200 focus:border-lavender focus:outline-none">
                             <button type="button" onclick="copyShareLink()"
-                                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copy link</span>
-                            </button>
-                            <button type="button" onclick="testShareLinkInPlace()"
-                                class="px-3.5 py-2.5 rounded-xl bg-canvas hover:bg-surfaceHover border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
-                                title="Preview what students see when opening this link">
-                                <i data-lucide="play" class="w-3.5 h-3.5 text-lavender"></i>
-                                <span>Test</span>
+                                class="px-4 py-2.5 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold shrink-0 cursor-pointer">
+                                Copy
                             </button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Standalone File Alternative -->
-                <div class="mt-5 pt-4 border-t border-borderSubtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="text-xs text-zinc-400">
-                        Need an offline file for LMS upload (Canvas / Google Classroom)?
+                    <div class="pt-2 border-t border-borderSubtle flex flex-wrap items-center justify-between gap-2.5">
+                        <button type="button" onclick="testShareLinkInPlace()"
+                            class="px-3.5 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                            Preview Link as Student
+                        </button>
+                        <button type="button" onclick="downloadStandaloneStudentFile()"
+                            class="px-4 py-2 rounded-xl border border-lavender/40 bg-lavender/10 hover:bg-lavender/20 text-xs font-semibold text-lavender flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download Standalone HTML</span>
+                        </button>
                     </div>
-                    <button type="button" onclick="downloadStandaloneStudentFile()"
-                        class="px-3.5 py-2 rounded-xl bg-canvas hover:bg-surfaceHover border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
-                        <i data-lucide="download" class="w-3.5 h-3.5 text-lavender"></i>
-                        <span>Download Standalone .html File</span>
-                    </button>
                 </div>
             </div>
         </div>
 
         <!-- =====================================================================
-             VIEW 1: BUILD & EDIT DRAFT WORKSPACE
+             VIEW 1: TEACHER BUILD WORKSPACE
              ===================================================================== -->
-        <main id="view-build" class="py-7 space-y-8 animate-fade-slide">
+        <main id="view-build" class="py-7 space-y-9 animate-fade-slide">
 
             <!-- STEP 1: UNITS -->
-            <section aria-labelledby="step-units-heading">
-                <div class="flex items-baseline justify-between mb-3.5">
-                    <h2 id="step-units-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
-                        <span class="font-mono text-xs text-zinc-500">1</span>
-                        <span>Units</span>
-                    </h2>
-                    <div class="flex items-center gap-3 text-xs text-zinc-400">
-                        <button type="button" onclick="selectAllUnits()" class="hover:text-lavender transition-colors cursor-pointer">Select all</button>
-                        <span>&middot;</span>
-                        <span>Pick one or more</span>
+            <section class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">1</span>
+                        <h2 class="font-serif text-xl text-white">Units</h2>
                     </div>
+                    <button type="button" onclick="selectAllUnits()"
+                        class="text-xs font-medium text-zinc-400 hover:text-lavender transition-colors cursor-pointer">
+                        Select all 9 units
+                    </button>
                 </div>
 
-                <!-- 9 Unit Cards Grid -->
                 <div id="units-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2.5">
-                    <!-- Rendered dynamically via JS -->
+                    <!-- Rendered via renderUnitsGrid() -->
                 </div>
             </section>
 
-            <hr class="border-borderSubtle">
-
             <!-- STEP 2: TOPICS -->
-            <section aria-labelledby="step-topics-heading">
-                <div class="flex items-baseline justify-between mb-4">
-                    <h2 id="step-topics-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
-                        <span class="font-mono text-xs text-zinc-500">2</span>
-                        <span>Topics</span>
-                    </h2>
+            <section class="pt-6 border-t border-borderSubtle space-y-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">2</span>
+                        <h2 class="font-serif text-xl text-white">Topics</h2>
+                    </div>
                     <span id="topics-selected-counter" class="text-xs font-mono text-zinc-400">9 selected</span>
                 </div>
 
-                <!-- Selected Units' Topic Checkboxes -->
                 <div id="topics-container" class="space-y-6">
-                    <!-- Rendered dynamically via JS -->
+                    <!-- Rendered via renderTopicsSection() -->
                 </div>
             </section>
 
-            <hr class="border-borderSubtle">
+            <!-- STEP 3: FORMAT & GENERATE -->
+            <section class="pt-6 border-t border-borderSubtle space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">3</span>
+                    <h2 class="font-serif text-xl text-white">Format</h2>
+                </div>
 
-            <!-- STEP 3: FORMAT & NOTES -->
-            <section aria-labelledby="step-format-heading" class="space-y-6">
-                <h2 id="step-format-heading" class="font-serif text-xl text-white flex items-baseline gap-2.5">
-                    <span class="font-mono text-xs text-zinc-500">3</span>
-                    <span>Format</span>
-                </h2>
-
-                <!-- 3-Column Format Controls -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-
-                    <!-- Col 1: Use as & Difficulty -->
+                    <!-- Col 1: Use as + Difficulty -->
                     <div class="md:col-span-4 space-y-3.5">
                         <div>
                             <label class="block text-xs font-semibold text-zinc-200 mb-2">Use as</label>
-                            <div class="inline-flex rounded-lg border border-borderSubtle bg-surface p-0.5">
+                            <div class="inline-flex rounded-lg border border-borderSubtle bg-surface p-1">
                                 <button type="button" id="btn-mode-quiz" onclick="setAssessmentMode('Quiz')"
                                     class="px-4 py-1.5 rounded-md text-xs font-semibold bg-lavender text-canvas transition-colors cursor-pointer">
                                     Quiz
@@ -349,9 +330,8 @@
                                 </button>
                             </div>
                         </div>
-
                         <div>
-                            <label class="block text-xs font-semibold text-zinc-200 mb-2">Difficulty filter</label>
+                            <label class="block text-xs font-semibold text-zinc-200 mb-2">Difficulty</label>
                             <div class="flex flex-wrap gap-1.5">
                                 <button type="button" id="btn-diff-all" onclick="setDifficultyFilter('all')"
                                     class="px-2.5 py-1 rounded-md text-[11px] font-medium border border-lavender bg-lavender/15 text-lavender cursor-pointer">
@@ -522,9 +502,9 @@
                     <div class="flex flex-wrap items-center gap-2.5">
                         <button type="button" onclick="exportDraftToBankJson()"
                             class="px-3.5 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-300 transition-colors flex items-center gap-1.5 cursor-pointer"
-                            title="Copy or download these drafted questions in questions.json format to add to your GitHub bank">
+                            title="Automatically merges your existing repository questions.json with these drafted questions (deduplicated) and downloads a complete replacement questions.json">
                             <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-lavender"></i>
-                            <span>Export to Bank JSON</span>
+                            <span>Merge &amp; Download questions.json</span>
                         </button>
                         <button type="button" onclick="saveDraftAssessment(true)"
                             class="px-4 py-2.5 rounded-xl border border-lavender/40 bg-lavender/10 hover:bg-lavender/20 text-xs font-semibold text-lavender transition-colors flex items-center gap-1.5 cursor-pointer">
@@ -1352,11 +1332,11 @@
                 const data = await res.json();
                 const items = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
                 if (items.length > 0) {
-                    externalQuestionBank = items;
+                    externalQuestionBank = deduplicateBankQuestions(items);
                     const totalCount = getTotalBankQuestionCount();
                     if (badge) badge.textContent = `Repo Loaded (${totalCount} items)`;
                     if (navLbl) navLbl.textContent = `Bank (${totalCount})`;
-                    if (notifyUser) showToast(`Loaded ${items.length} questions from repository!`, 'success');
+                    if (notifyUser) showToast(`Loaded ${externalQuestionBank.length} unique questions from repository!`, 'success');
                     return;
                 }
             } catch (err) {
@@ -1441,13 +1421,62 @@
             showToast('Gemini API key removed.', 'info');
         }
 
-        function downloadStarterBankJson() {
-            const allQuestions = [];
+        function importLocalBankJson(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const items = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+                    if (items.length === 0) {
+                        showToast('No questions found in that JSON file.', 'error');
+                        return;
+                    }
+                    externalQuestionBank = deduplicateBankQuestions([...externalQuestionBank, ...items]);
+                    const totalCount = getTotalBankQuestionCount();
+                    const badge = document.getElementById('bank-loaded-badge');
+                    const navLbl = document.getElementById('bank-status-label');
+                    if (badge) badge.textContent = `Merged (${totalCount} items)`;
+                    if (navLbl) navLbl.textContent = `Bank (${totalCount})`;
+                    showToast(`Imported ${items.length} items (${externalQuestionBank.length} unique repo items in memory)!`, 'success');
+                } catch (err) {
+                    showToast('Invalid JSON file format.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function normalizePromptKey(promptStr) {
+            return String(promptStr || '')
+                .replace(/<[^>]*>/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
+        function deduplicateBankQuestions(items) {
+            const seen = new Set();
+            const unique = [];
+            items.forEach(item => {
+                if (!item || !item.prompt) return;
+                const key = `${item.type || 'mcq'}::${normalizePromptKey(item.prompt)}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push(item);
+                }
+            });
+            return unique;
+        }
+
+        function buildBuiltInBankArray() {
+            const builtIn = [];
             Object.entries(CED_QUESTION_BANK).forEach(([unitStr, unitData]) => {
                 const unitNum = Number(unitStr);
                 (unitData.mcq || []).forEach(q => {
                     const meta = getTopicMetadata(q.topicCode);
-                    allQuestions.push({
+                    builtIn.push({
                         unit: unitNum,
                         topicCode: q.topicCode,
                         topicName: `${meta.code} ${meta.name}`,
@@ -1465,7 +1494,7 @@
                 if (unitData.frq_short) {
                     const sq = unitData.frq_short;
                     const meta = getTopicMetadata(sq.topicCode);
-                    allQuestions.push({
+                    builtIn.push({
                         unit: unitNum,
                         topicCode: sq.topicCode,
                         topicName: `${meta.code} ${meta.name}`,
@@ -1481,7 +1510,7 @@
                 if (unitData.frq_long) {
                     const lq = unitData.frq_long;
                     const meta = getTopicMetadata(lq.topicCode);
-                    allQuestions.push({
+                    builtIn.push({
                         unit: unitNum,
                         topicCode: lq.topicCode,
                         topicName: `${meta.code} ${meta.name}`,
@@ -1495,18 +1524,20 @@
                     });
                 }
             });
+            return builtIn;
+        }
 
-            if (externalQuestionBank.length > 0) {
-                externalQuestionBank.forEach(item => allQuestions.push(item));
-            }
-
+        function triggerQuestionsJsonDownload(questionsArray, toastMessage) {
+            const cleanQuestions = deduplicateBankQuestions(questionsArray);
             const payload = {
                 metadata: {
                     version: '1.0.0',
+                    lastUpdated: new Date().toISOString().slice(0, 10),
+                    totalUniqueQuestions: cleanQuestions.length,
                     curriculum: 'AP Chemistry CED (Units 1-9)',
-                    description: 'Host this file alongside index.html in your GitHub Pages repository. Append new questions using the Export to Bank JSON button inside the app.'
+                    description: 'Host this file alongside index.html in your GitHub Pages repository. Drag-and-drop an updated questions.json into GitHub to overwrite and expand your bank.'
                 },
-                questions: allQuestions
+                questions: cleanQuestions
             };
 
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1516,7 +1547,14 @@
             a.download = 'questions.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast(`Downloaded questions.json (${allQuestions.length} College Board-style items)!`, 'success');
+            showToast(toastMessage || `Downloaded questions.json (${cleanQuestions.length} unique items)!`, 'success');
+        }
+
+        function downloadStarterBankJson() {
+            const baseList = externalQuestionBank.length > 0
+                ? [...externalQuestionBank, ...buildBuiltInBankArray()]
+                : buildBuiltInBankArray();
+            triggerQuestionsJsonDownload(baseList);
         }
 
         // Builder State (Default: Unit 4 selected, all 9 topics selected, Quiz, 5 questions, Multiple choice)
@@ -2452,7 +2490,7 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
 
         function exportDraftToBankJson() {
             if (!draftAssessmentData || !draftAssessmentData.questions.length) return;
-            const formattedItems = draftAssessmentData.questions.map(q => {
+            const formattedDraftItems = draftAssessmentData.questions.map(q => {
                 const code = (q.topic || '4.2').split(' ')[0];
                 const unitNum = parseInt(code.split('.')[0], 10) || 4;
                 return {
@@ -2474,17 +2512,30 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
                     })
                 };
             });
-            const jsonStr = JSON.stringify(formattedItems, null, 2);
-            const blob = new Blob([jsonStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'new_bank_questions.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Downloaded JSON snippet ready to append to your GitHub questions.json!', 'success');
+
+            // Combine existing repository questions (or built-in seed if repo not yet loaded) + newly drafted questions
+            const existingBase = externalQuestionBank.length > 0
+                ? [...externalQuestionBank]
+                : buildBuiltInBankArray();
+            const merged = deduplicateBankQuestions([...existingBase, ...formattedDraftItems]);
+
+            // Also update in-memory repository immediately for this session
+            externalQuestionBank = merged;
+            const badge = document.getElementById('bank-loaded-badge');
+            const navLbl = document.getElementById('bank-status-label');
+            if (badge) badge.textContent = `Merged (${merged.length} items)`;
+            if (navLbl) navLbl.textContent = `Bank (${merged.length})`;
+
+            const addedCount = merged.length - existingBase.length;
+            triggerQuestionsJsonDownload(
+                merged,
+                `Merged ${addedCount > 0 ? `+${addedCount} new` : 'draft'} items! Upload questions.json (${merged.length} unique questions) to GitHub.`
+            );
         }
 
+        // =====================================================================
+        // 7. URL-ENCODED SHARE LINK & STANDALONE STUDENT FILE EXPORT
+        // =====================================================================
         function encodeAssessmentForUrl(assessment) {
             const compact = {
                 t: assessment.title,
