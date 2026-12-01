@@ -1334,9 +1334,9 @@
                 if (items.length > 0) {
                     externalQuestionBank = deduplicateBankQuestions(items);
                     const totalCount = getTotalBankQuestionCount();
-                    if (badge) badge.textContent = `Repo Loaded (${totalCount} items)`;
+                    if (badge) badge.textContent = `Repo Loaded (${externalQuestionBank.length} repo / ${totalCount} unique)`;
                     if (navLbl) navLbl.textContent = `Bank (${totalCount})`;
-                    if (notifyUser) showToast(`Loaded ${externalQuestionBank.length} unique questions from repository!`, 'success');
+                    if (notifyUser) showToast(`Loaded ${externalQuestionBank.length} unique questions from repository (${totalCount} total unique)!`, 'success');
                     return;
                 }
             } catch (err) {
@@ -1344,17 +1344,17 @@
             }
 
             const coreCount = getTotalBankQuestionCount();
-            if (badge) badge.textContent = `Built-in Core (${coreCount} items)`;
+            if (badge) badge.textContent = `Built-in Core (${coreCount} unique)`;
             if (navLbl) navLbl.textContent = `Bank (${coreCount})`;
             if (notifyUser) showToast('Could not reach external JSON URL — using built-in core bank.', 'info');
         }
 
         function getTotalBankQuestionCount() {
-            let count = externalQuestionBank.length;
-            Object.values(CED_QUESTION_BANK).forEach(u => {
-                count += (u.mcq?.length || 0) + (u.frq_short ? 1 : 0) + (u.frq_long ? 1 : 0);
-            });
-            return count;
+            const combined = deduplicateBankQuestions([
+                ...externalQuestionBank,
+                ...buildBuiltInBankArray()
+            ]);
+            return combined.length;
         }
 
         function getStoredGeminiKey() {
@@ -1437,9 +1437,9 @@
                     const totalCount = getTotalBankQuestionCount();
                     const badge = document.getElementById('bank-loaded-badge');
                     const navLbl = document.getElementById('bank-status-label');
-                    if (badge) badge.textContent = `Merged (${totalCount} items)`;
+                    if (badge) badge.textContent = `Merged (${totalCount} unique)`;
                     if (navLbl) navLbl.textContent = `Bank (${totalCount})`;
-                    showToast(`Imported ${items.length} items (${externalQuestionBank.length} unique repo items in memory)!`, 'success');
+                    showToast(`Imported ${items.length} items (${totalCount} total unique questions in bank)!`, 'success');
                 } catch (err) {
                     showToast('Invalid JSON file format.', 'error');
                 }
@@ -2521,10 +2521,11 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
 
             // Also update in-memory repository immediately for this session
             externalQuestionBank = merged;
+            const totalCount = getTotalBankQuestionCount();
             const badge = document.getElementById('bank-loaded-badge');
             const navLbl = document.getElementById('bank-status-label');
-            if (badge) badge.textContent = `Merged (${merged.length} items)`;
-            if (navLbl) navLbl.textContent = `Bank (${merged.length})`;
+            if (badge) badge.textContent = `Merged (${totalCount} unique)`;
+            if (navLbl) navLbl.textContent = `Bank (${totalCount})`;
 
             const addedCount = merged.length - existingBase.length;
             triggerQuestionsJsonDownload(
