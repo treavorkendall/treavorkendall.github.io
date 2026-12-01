@@ -443,7 +443,7 @@
             </section>
 
             <!-- =================================================================
-                 DRAFT REVIEW & EDIT WORKSPACE (Matches Screenshot 2)
+                 DRAFT REVIEW & EDIT WORKSPACE
                  ================================================================= -->
             <section id="draft-review-section" class="hidden pt-6 border-t border-borderSubtle space-y-6 animate-fade-slide">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface/80 border border-lavender/30 rounded-xl px-5 py-4">
@@ -502,7 +502,7 @@
                     </div>
                 </div>
 
-                <!-- Bottom Draft Controls (Matches Screenshot 2: Save quiz | Add a question | Discard) -->
+                <!-- Bottom Draft Controls -->
                 <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-3">
                         <button type="button" id="btn-save-draft" onclick="saveDraftAssessment(false)"
@@ -1542,6 +1542,7 @@
                     id: `q_default_${idx + 1}`,
                     topic: `${tObj.code} ${tObj.name}`,
                     difficulty: q.difficulty || 'medium',
+                    source: 'Built-in Bank',
                     type: 'mcq',
                     points: 1,
                     prompt: q.prompt,
@@ -1665,10 +1666,22 @@
         }
 
         function formatChemHtml(str) {
-            // Preserve safe <sub>, <sup>, <i>, <b>, <br> tags while escaping unsafe tags
             return String(str ?? '')
                 .replace(/<(?!\/?(sub|sup|i|b|br)\b)[^>]*>/gi, '')
                 .replace(/\n/g, '<br>');
+        }
+
+        function renderSourceBadge(source) {
+            const src = source || 'Built-in Bank';
+            let style = 'bg-zinc-800/80 text-zinc-400 border-zinc-700/70';
+            if (src === 'Gemini AI') {
+                style = 'bg-lavender/15 text-lavender border-lavender/35';
+            } else if (src === 'Repo JSON') {
+                style = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+            } else if (src === 'Custom Edit') {
+                style = 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+            }
+            return `<span class="px-2 py-0.5 rounded text-[10px] font-mono border ${style}">${escapeHtml(src)}</span>`;
         }
 
         function renderStimulusHtml(q) {
@@ -1911,6 +1924,7 @@
                         id: uid,
                         topic: `${meta.code} ${meta.name}`,
                         difficulty: picked.difficulty || 'medium',
+                        source: 'Repo JSON',
                         type: qType,
                         points: picked.points || (qType === 'frq_long' ? 4 : (qType === 'frq_short' ? 2 : 1)),
                         prompt: picked.prompt,
@@ -1938,6 +1952,7 @@
                     id: uid,
                     topic: `${meta.code} ${meta.name}`,
                     difficulty: picked.difficulty || 'medium',
+                    source: 'Built-in Bank',
                     type: 'mcq',
                     points: 1,
                     prompt: picked.prompt,
@@ -1953,6 +1968,7 @@
                     id: uid,
                     topic: `${meta.code} ${meta.name}`,
                     difficulty: picked.difficulty || 'medium',
+                    source: 'Built-in Bank',
                     type: 'frq_short',
                     points: picked.points || 2,
                     prompt: picked.prompt,
@@ -1966,6 +1982,7 @@
                     id: uid,
                     topic: `${meta.code} ${meta.name}`,
                     difficulty: picked.difficulty || 'hard',
+                    source: 'Built-in Bank',
                     type: 'frq_long',
                     points: picked.points || 4,
                     prompt: picked.prompt,
@@ -2045,6 +2062,7 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
             return parsedList.map((q, idx) => ({
                 id: `q_ai_${Date.now()}_${idx}`,
                 topic: q.topic || getTopicMetadata(topicCodes[idx % topicCodes.length]).code,
+                source: 'Gemini AI',
                 type: q.type || 'mcq',
                 points: q.points || (q.type === 'frq_long' ? 4 : (q.type === 'frq_short' ? 2 : 1)),
                 prompt: q.prompt || '',
@@ -2200,10 +2218,11 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
                 return `
                     <article class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 text-xs font-mono">
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
                                 <span class="px-2 py-0.5 rounded bg-canvas border border-borderSubtle text-lavender font-semibold">Q${idx + 1}</span>
                                 <span class="text-zinc-400">${escapeHtml(q.topic)}</span>
                                 ${q.difficulty ? `<span class="px-2 py-0.5 rounded bg-canvas text-[10px] uppercase text-zinc-400 border border-borderSubtle">${escapeHtml(q.difficulty)}</span>` : ''}
+                                ${renderSourceBadge(q.source)}
                             </div>
                             <span class="text-xs font-mono text-zinc-400">${typeBadge}</span>
                         </div>
@@ -2242,7 +2261,7 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
                             </div>
                         `}
 
-                        <!-- Action Buttons matching Screenshot 2 -->
+                        <!-- Action Buttons -->
                         <div class="pt-1 flex flex-wrap items-center gap-2.5">
                             <button type="button" onclick="replaceDraftQuestion(${idx})"
                                 class="px-3.5 py-2 rounded-lg border border-lavender/40 bg-canvas hover:bg-surfaceHover text-xs font-medium text-lavender transition-colors cursor-pointer">
@@ -2279,6 +2298,7 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
             const q = draftAssessmentData.questions[idx];
             const newPrompt = document.getElementById(`edit-q-prompt-${idx}`)?.value.trim();
             if (newPrompt) q.prompt = newPrompt;
+            q.source = 'Custom Edit';
 
             if (q.type === 'mcq') {
                 const updatedOpts = [];
@@ -2393,6 +2413,7 @@ ${customNote ? `Additional teacher instructions/constraints: ${customNote}` : ''
                 const blankQ = {
                     id: `q_custom_${Date.now()}`,
                     topic: `${meta.code} ${meta.name}`,
+                    source: 'Custom Edit',
                     type: qType,
                     points: qType === 'frq_long' ? 4 : (qType === 'frq_short' ? 2 : 1),
                     prompt: 'Enter your AP Chemistry question prompt here...',
@@ -2809,7 +2830,6 @@ document.getElementById('submit-btn').onclick = () => {
                         showToast(`Please enter a response for Question ${idx + 1}.`, 'error');
                         return;
                     }
-                    // Heuristic completion check + AP rubric self-scoring display
                     const earned = text.length >= 25 ? pts : Math.max(1, Math.floor(pts / 2));
                     earnedPoints += earned;
                     results.push({
