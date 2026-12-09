@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP Chem Studio 2.0 — Student Practice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Newsreader + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#141218',
+                        surface: '#1d1b22',
+                        surfaceHover: '#25222c',
+                        borderSubtle: '#2e2b36',
+                        lavender: {
+                            DEFAULT: '#c8bef0',
+                            hover: '#d5cdf5',
+                            muted: '#a498d4',
+                            dark: '#191624'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #141218;
+            color: #e6e3ec;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #141218; }
+        ::-webkit-scrollbar-thumb { background: #2e2b36; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #433e4f; }
+
+        .chem-formula sub, .chem-formula sup {
+            font-size: 0.72em;
+            line-height: 0;
+        }
+
+        .cb-stimulus-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            margin-top: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .cb-stimulus-table th, .cb-stimulus-table td {
+            border: 1px solid #383444;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .cb-stimulus-table th {
+            background-color: #141218;
+            color: #c8bef0;
+            font-weight: 600;
+        }
+        .cb-stimulus-table td {
+            background-color: #18161e;
+            color: #e6e3ec;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide {
+            animation: fadeSlide 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-lavender selection:text-canvas">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Centered Container -->
+    <div class="w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-9 flex-1 flex flex-col">
+
+        <!-- Header Bar -->
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-borderSubtle">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="font-serif text-3xl sm:text-[34px] font-normal tracking-tight text-lavender leading-tight">
+                        AP Chem Studio
+                    </h1>
+                    <span class="px-2 py-0.5 rounded-md bg-lavender/15 border border-lavender/30 text-[11px] font-mono text-lavender">
+                        2.0 Student
+                    </span>
+                </div>
+                <p class="text-sm text-zinc-400 mt-1">
+                    Targeted AP Chemistry CED practice from your class bank — instant rationales and topic mastery tracking.
+                </p>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center gap-5 sm:gap-6 text-sm font-medium shrink-0 overflow-x-auto" aria-label="Primary Views">
+                <button id="tab-btn-practice" onclick="switchTab('practice')"
+                    class="pb-2.5 border-b-2 border-lavender text-white transition-colors cursor-pointer shrink-0">
+                    Practice
+                </button>
+                <button id="tab-btn-progress" onclick="switchTab('progress')"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <span>My progress</span>
+                    <span id="tab-attempts-pill" class="px-1.5 py-0.5 rounded bg-surfaceHover text-[11px] font-mono text-zinc-300">0</span>
+                </button>
+                <button id="tab-btn-insights" onclick="switchTab('insights')"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <span>Teacher focus</span>
+                    <span id="tab-records-pill" class="px-1.5 py-0.5 rounded bg-surfaceHover text-[11px] font-mono text-zinc-300">0</span>
+                </button>
+                <button onclick="openBankModal()"
+                    class="pb-2.5 border-b-2 border-transparent text-zinc-400 hover:text-lavender transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                    title="View or load questions.json">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span id="bank-status-label" class="text-xs font-mono">Bank</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- Question Bank Modal (JSON-only, zero API calls) -->
+        <div id="bank-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-surface rounded-2xl max-w-lg w-full p-6 border border-borderSubtle shadow-2xl animate-fade-slide">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-mono bg-lavender/15 text-lavender border border-lavender/30">
+                            JSON Question Bank
+                        </span>
+                        <h3 class="font-serif text-2xl text-white mt-2">Class Question Repository</h3>
+                        <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+                            All practice sets pull directly from <code class="font-mono text-zinc-200">questions.json</code> (plus the built-in fallback if offline). No API keys or external AI calls are used.
+                        </p>
+                    </div>
+                    <button type="button" onclick="closeBankModal()" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-surfaceHover cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 space-y-4">
+                    <div class="p-4 rounded-xl bg-canvas border border-borderSubtle space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="bank-url-input" class="text-xs font-semibold text-zinc-200">JSON Path or URL</label>
+                            <span id="bank-loaded-badge" class="text-[11px] font-mono text-emerald-400">Built-in Core Loaded</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="bank-url-input" type="text" value="./questions.json"
+                                class="flex-1 rounded-lg border border-borderSubtle bg-surface px-3 py-2 font-mono text-xs text-white placeholder:text-zinc-600 focus:border-lavender focus:outline-none">
+                            <button type="button" onclick="loadExternalBank(true)"
+                                class="px-3.5 py-2 rounded-lg bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-colors cursor-pointer">
+                                Reload
+                            </button>
+                        </div>
+                        <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] text-zinc-500">Testing offline? Load a local file:</span>
+                            <label class="px-3 py-2 rounded-lg bg-surfaceHover hover:bg-zinc-700 border border-borderSubtle text-zinc-200 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 text-lavender"></i>
+                                <span>Load questions.json</span>
+                                <input type="file" accept=".json,application/json" class="hidden" onchange="importLocalBankJson(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="closeBankModal()"
+                            class="px-4 py-2 rounded-xl border border-borderSubtle text-xs text-zinc-200 hover:bg-surfaceHover cursor-pointer">
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 1: STUDENT PRACTICE SETUP & ACTIVE SESSION
+             ===================================================================== -->
+        <main id="view-practice" class="py-7 space-y-8 animate-fade-slide">
+
+            <!-- Student Identity Strip -->
+            <section class="rounded-2xl border border-borderSubtle bg-surface p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                    <div class="sm:col-span-6">
+                        <label for="student-name" class="block text-xs font-semibold text-zinc-200 mb-1.5">Your Name</label>
+                        <input id="student-name" type="text" placeholder="e.g., Maya Lin"
+                            class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-lavender focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label for="student-block" class="block text-xs font-semibold text-zinc-200 mb-1.5">Class Period</label>
+                        <select id="student-block"
+                            class="w-full rounded-xl border border-borderSubtle bg-canvas px-3.5 py-2.5 text-sm text-white focus:border-lavender focus:outline-none">
+                            <option value="Period 1">Period 1</option>
+                            <option value="Period 2">Period 2</option>
+                            <option value="Period 4">Period 4</option>
+                            <option value="Period 6">Period 6</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2 flex sm:justify-end">
+                        <span id="bank-pill-inline" class="px-3 py-2 rounded-xl bg-canvas border border-borderSubtle text-[11px] font-mono text-zinc-400">
+                            0 items
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Setup Panel (hidden while actively taking a set, or toggleable) -->
+            <div id="practice-setup-panel" class="space-y-8">
+                <!-- STEP 1: UNITS -->
+                <section class="space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">1</span>
+                            <h2 class="font-serif text-xl text-white">Units</h2>
+                        </div>
+                        <button type="button" onclick="selectAllUnits()"
+                            class="text-xs font-medium text-zinc-400 hover:text-lavender transition-colors cursor-pointer p-1">
+                            Select all 9 units
+                        </button>
+                    </div>
+                    <div id="units-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2.5"></div>
+                </section>
+
+                <!-- STEP 2: TOPICS -->
+                <section class="pt-6 border-t border-borderSubtle space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">2</span>
+                            <h2 class="font-serif text-xl text-white">Topics</h2>
+                        </div>
+                        <span id="topics-selected-counter" class="text-xs font-mono text-zinc-400">9 selected</span>
+                    </div>
+                    <div id="topics-container" class="space-y-6"></div>
+                </section>
+
+                <!-- STEP 3: PRACTICE OPTIONS -->
+                <section class="pt-6 border-t border-borderSubtle space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-lavender text-canvas text-xs font-bold flex items-center justify-center">3</span>
+                        <h2 class="font-serif text-xl text-white">Session setup</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <!-- Difficulty -->
+                        <div class="md:col-span-4">
+                            <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Difficulty</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" id="btn-diff-all" onclick="setDifficultyFilter('all')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-medium border border-lavender bg-lavender/15 text-lavender cursor-pointer">
+                                    Mixed
+                                </button>
+                                <button type="button" id="btn-diff-easy" onclick="setDifficultyFilter('easy')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                                    Easy
+                                </button>
+                                <button type="button" id="btn-diff-medium" onclick="setDifficultyFilter('medium')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                                    Medium
+                                </button>
+                                <button type="button" id="btn-diff-hard" onclick="setDifficultyFilter('hard')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                                    Hard
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Number of questions -->
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Number of questions</label>
+                            <div class="inline-flex items-center rounded-lg border border-borderSubtle bg-surface">
+                                <button type="button" onclick="adjustQuestionCount(-1)" aria-label="Decrease questions"
+                                    class="w-10 h-9 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-surfaceHover rounded-l-lg transition-colors cursor-pointer">
+                                    &minus;
+                                </button>
+                                <span id="question-count-display" class="w-11 text-center font-mono text-sm font-semibold text-white">5</span>
+                                <button type="button" onclick="adjustQuestionCount(1)" aria-label="Increase questions"
+                                    class="w-10 h-9 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-surfaceHover rounded-r-lg transition-colors cursor-pointer">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question types -->
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-semibold text-zinc-200 mb-2.5">Question types</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="btn-type-mcq" onclick="toggleQuestionType('mcq')"
+                                    class="px-3.5 py-2 rounded-full text-xs font-medium border border-lavender bg-lavender/15 text-lavender transition-all cursor-pointer">
+                                    Multiple choice
+                                </button>
+                                <button type="button" id="btn-type-frq_short" onclick="toggleQuestionType('frq_short')"
+                                    class="px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer">
+                                    Short FRQ
+                                </button>
+                                <button type="button" id="btn-type-frq_long" onclick="toggleQuestionType('frq_long')"
+                                    class="px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer">
+                                    Long FRQ
+                                </button>
+                            </div>
+                            <p id="format-summary-hint" class="text-xs text-zinc-400 mt-2">
+                                You'll get 5 multiple-choice questions.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-4">
+                        <button type="button" onclick="practiceWeakestTopics()"
+                            class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-200 transition-colors cursor-pointer">
+                            Target my lowest topics
+                        </button>
+                        <button type="button" onclick="startPracticeSession()"
+                            class="px-6 py-3 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold transition-all shadow-lg shadow-lavender/10 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                            <span>Start practice</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Active Practice Session -->
+            <section id="active-session-section" class="hidden space-y-5 animate-fade-slide">
+                <div class="rounded-2xl border border-lavender/30 bg-surface p-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-lavender/15 text-lavender text-[11px] font-mono font-semibold">PRACTICE SET</span>
+                            <span id="session-meta-text" class="text-xs font-mono text-zinc-400">5 questions</span>
+                        </div>
+                        <h2 id="session-title" class="font-serif text-2xl text-white mt-1">Unit 4: Chemical Reactions</h2>
+                    </div>
+                    <button type="button" onclick="returnToSetup()"
+                        class="px-3.5 py-2 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-300 cursor-pointer">
+                        Change topics
+                    </button>
+                </div>
+
+                <form id="practice-form" onsubmit="handlePracticeSubmit(event)" class="space-y-5">
+                    <div id="practice-questions-container" class="space-y-5"></div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="resetCurrentAnswers()"
+                            class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-300 cursor-pointer">
+                            Clear responses
+                        </button>
+                        <button type="submit"
+                            class="px-6 py-3 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold shadow-lg shadow-lavender/10 cursor-pointer">
+                            Check answers &amp; log progress
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Immediate Feedback Panel -->
+                <div id="session-feedback-panel" class="hidden rounded-2xl border border-emerald-500/40 bg-surface p-6 space-y-5 animate-fade-slide">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-borderSubtle">
+                        <div>
+                            <h3 id="feedback-heading" class="font-serif text-2xl text-white">Practice summary</h3>
+                            <span id="feedback-percent-badge" class="inline-block mt-1 px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-xs font-mono">100%</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-zinc-400">Score</div>
+                            <div id="feedback-score-big" class="font-serif text-3xl text-lavender">5 / 5</div>
+                        </div>
+                    </div>
+
+                    <div id="feedback-breakdown-list" class="space-y-3"></div>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="downloadStudentProgressJson()"
+                            class="px-4 py-2.5 rounded-xl border border-lavender/40 bg-lavender/10 hover:bg-lavender/20 text-xs font-semibold text-lavender flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download progress for teacher (.json)</span>
+                        </button>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="startPracticeSession()"
+                                class="px-4 py-2.5 rounded-xl border border-borderSubtle bg-canvas hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                                New set
+                            </button>
+                            <button type="button" onclick="switchTab('progress')"
+                                class="px-4 py-2.5 rounded-xl bg-lavender text-canvas text-xs font-semibold cursor-pointer">
+                                View my progress
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- =====================================================================
+             VIEW 2: STUDENT PERSONAL PROGRESS
+             ===================================================================== -->
+        <main id="view-progress" class="hidden py-7 space-y-6 animate-fade-slide">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl text-white">My progress</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">See which CED topics feel solid and which ones to revisit before test day.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="downloadStudentProgressJson()"
+                        class="px-4 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Download progress (.json)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Personal KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Sets completed</div>
+                    <div id="my-kpi-sets" class="font-serif text-3xl text-white mt-1">0</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Overall accuracy</div>
+                    <div id="my-kpi-acc" class="font-serif text-3xl text-lavender mt-1">&mdash;</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Topics &ge; 75%</div>
+                    <div id="my-kpi-mastered" class="font-serif text-3xl text-emerald-400 mt-1">&mdash;</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Next topic to review</div>
+                    <div id="my-kpi-focus" class="font-mono text-base text-amber-300 mt-2">&mdash;</div>
+                </div>
+            </div>
+
+            <!-- Topic Mastery List -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-6 space-y-4">
+                <h3 class="font-serif text-xl text-white">Topic mastery</h3>
+                <div id="my-topic-bars" class="space-y-4"></div>
+            </div>
+
+            <!-- Recent Sets -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-6 space-y-4">
+                <h3 class="font-serif text-xl text-white">Recent practice sets</h3>
+                <div id="my-recent-list" class="space-y-2.5"></div>
+            </div>
+        </main>
+
+        <!-- =====================================================================
+             VIEW 3: TEACHER INSTRUCTIONAL FOCUS
+             ===================================================================== -->
+        <main id="view-insights" class="hidden py-7 space-y-6 animate-fade-slide">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl text-white">Teacher focus</h2>
+                    <p class="text-xs text-zinc-400 mt-0.5">Import student <code class="font-mono text-zinc-200">.json</code> progress files to spot topics that need reteaching.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="insights-block-filter" onchange="renderTeacherInsights()"
+                        class="rounded-xl border border-borderSubtle bg-surface px-3 py-2 text-xs text-zinc-200 focus:border-lavender focus:outline-none">
+                        <option value="ALL">All Periods</option>
+                        <option value="Period 1">Period 1</option>
+                        <option value="Period 2">Period 2</option>
+                        <option value="Period 4">Period 4</option>
+                        <option value="Period 6">Period 6</option>
+                    </select>
+                    <label class="px-3.5 py-2 rounded-xl bg-lavender hover:bg-lavender-hover text-canvas text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Import student JSON</span>
+                        <input type="file" accept=".json,application/json" multiple class="hidden" onchange="importStudentProgressFiles(event)">
+                    </label>
+                    <button type="button" onclick="loadSampleClassData()"
+                        class="px-3 py-2 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                        Sample class
+                    </button>
+                    <button type="button" onclick="exportInsightsCsv()"
+                        class="px-3 py-2 rounded-xl border border-borderSubtle bg-surface hover:bg-surfaceHover text-xs font-medium text-zinc-200 cursor-pointer">
+                        Export CSV
+                    </button>
+                    <button type="button" onclick="clearSessionRecords()"
+                        class="px-3 py-2 rounded-xl border border-rose-500/40 bg-surface hover:bg-rose-500/10 text-xs font-medium text-rose-400 cursor-pointer">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Class KPIs -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Practice sets</div>
+                    <div id="ins-kpi-sets" class="font-serif text-3xl text-white mt-1">0</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Class accuracy</div>
+                    <div id="ins-kpi-avg" class="font-serif text-3xl text-lavender mt-1">&mdash;</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Topics &lt; 70%</div>
+                    <div id="ins-kpi-gaps" class="font-serif text-3xl text-amber-300 mt-1">&mdash;</div>
+                </div>
+                <div class="rounded-2xl border border-borderSubtle bg-surface p-4">
+                    <div class="text-xs text-zinc-400">Top reteach priority</div>
+                    <div id="ins-kpi-priority" class="font-mono text-base text-rose-300 mt-2">&mdash;</div>
+                </div>
+            </div>
+
+            <!-- Topics Ranked Lowest-to-Highest -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-serif text-xl text-white">Topics to focus on (lowest mastery first)</h3>
+                    <span class="text-[11px] font-mono text-zinc-400">Click any topic to build a warm-up</span>
+                </div>
+                <div id="ins-topic-bars" class="space-y-4"></div>
+            </div>
+
+            <!-- Student Log Table -->
+            <div class="rounded-2xl border border-borderSubtle bg-surface overflow-hidden">
+                <div class="px-5 py-4 border-b border-borderSubtle flex items-center justify-between">
+                    <h3 class="font-serif text-xl text-white">Student practice log</h3>
+                    <span id="ins-roster-count" class="text-xs font-mono text-zinc-400">0 sets</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-borderSubtle bg-canvas/60 text-xs font-mono text-zinc-400">
+                                <th class="py-3 px-4">Student</th>
+                                <th class="py-3 px-4">Period</th>
+                                <th class="py-3 px-4">Score</th>
+                                <th class="py-3 px-4">Missed topics</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ins-roster-body" class="divide-y divide-borderSubtle"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // =====================================================================
+        // 1. AP CHEMISTRY CED CURRICULUM MAP (UNITS 1-9)
+        // =====================================================================
+        const AP_CHEM_UNITS = [
+            {
+                unit: 1,
+                shortTitle: 'Atomic structure',
+                fullTitle: 'Unit 1: Atomic Structure and Properties',
+                topics: [
+                    { code: '1.1', name: 'Moles and Molar Mass' },
+                    { code: '1.2', name: 'Mass Spectroscopy of Elements' },
+                    { code: '1.3', name: 'Elemental Composition of Pure Substances' },
+                    { code: '1.4', name: 'Composition of Mixtures' },
+                    { code: '1.5', name: 'Atomic Structure and Electron Configuration' },
+                    { code: '1.6', name: 'Photoelectron Spectroscopy' },
+                    { code: '1.7', name: 'Periodic Trends' },
+                    { code: '1.8', name: 'Valence Electrons and Ionic Compounds' }
+                ]
+            },
+            {
+                unit: 2,
+                shortTitle: 'Compound structure',
+                fullTitle: 'Unit 2: Compound Structure and Properties',
+                topics: [
+                    { code: '2.1', name: 'Types of Chemical Bonds' },
+                    { code: '2.2', name: 'Intramolecular Force and Potential Energy' },
+                    { code: '2.3', name: 'Structure of Ionic Solids' },
+                    { code: '2.4', name: 'Structure of Metals and Alloys' },
+                    { code: '2.5', name: 'Lewis Diagrams' },
+                    { code: '2.6', name: 'Resonance and Formal Charge' },
+                    { code: '2.7', name: 'VSEPR and Hybridization' }
+                ]
+            },
+            {
+                unit: 3,
+                shortTitle: 'Substances & mixtures',
+                fullTitle: 'Unit 3: Properties of Substances and Mixtures',
+                topics: [
+                    { code: '3.1', name: 'Intermolecular and Interparticle Forces' },
+                    { code: '3.2', name: 'Properties of Solids' },
+                    { code: '3.3', name: 'Solids, Liquids, and Gases' },
+                    { code: '3.4', name: 'Ideal Gas Law' },
+                    { code: '3.5', name: 'Kinetic Molecular Theory' },
+                    { code: '3.6', name: 'Deviation from Ideal Gas Law' },
+                    { code: '3.7', name: 'Solutions and Mixtures' },
+                    { code: '3.8', name: 'Representations of Solutions' },
+                    { code: '3.9', name: 'Separation of Solutions and Mixtures' },
+                    { code: '3.10', name: 'Solubility' },
+                    { code: '3.11', name: 'Spectroscopy and the Electromagnetic Spectrum' },
+                    { code: '3.12', name: 'Properties of Photons' },
+                    { code: '3.13', name: 'Beer-Lambert Law' }
+                ]
+            },
+            {
+                unit: 4,
+                shortTitle: 'Reactions',
+                fullTitle: 'Unit 4: Chemical Reactions',
+                topics: [
+                    { code: '4.1', name: 'Introduction for Reactions' },
+                    { code: '4.2', name: 'Net Ionic Equations' },
+                    { code: '4.3', name: 'Representations of Reactions' },
+                    { code: '4.4', name: 'Physical and Chemical Changes' },
+                    { code: '4.5', name: 'Stoichiometry' },
+                    { code: '4.6', name: 'Introduction to Titration' },
+                    { code: '4.7', name: 'Types of Chemical Reactions' },
+                    { code: '4.8', name: 'Introduction to Acid-Base Reactions' },
+                    { code: '4.9', name: 'Oxidation-Reduction (Redox) Reactions' }
+                ]
+            },
+            {
+                unit: 5,
+                shortTitle: 'Kinetics',
+                fullTitle: 'Unit 5: Kinetics',
+                topics: [
+                    { code: '5.1', name: 'Reaction Rates' },
+                    { code: '5.2', name: 'Introduction to Rate Law' },
+                    { code: '5.3', name: 'Concentration Changes Over Time' },
+                    { code: '5.4', name: 'Elementary Reactions' },
+                    { code: '5.5', name: 'Collision Model' },
+                    { code: '5.6', name: 'Reaction Energy Profile' },
+                    { code: '5.7', name: 'Introduction to Reaction Mechanisms' },
+                    { code: '5.8', name: 'Reaction Mechanism and Rate Law' },
+                    { code: '5.9', name: 'Pre-Equilibrium Approximation' },
+                    { code: '5.10', name: 'Multistep Reaction Energy Profile' },
+                    { code: '5.11', name: 'Catalysis' }
+                ]
+            },
+            {
+                unit: 6,
+                shortTitle: 'Thermochemistry',
+                fullTitle: 'Unit 6: Thermochemistry',
+                topics: [
+                    { code: '6.1', name: 'Endothermic and Exothermic Processes' },
+                    { code: '6.2', name: 'Energy Diagrams' },
+                    { code: '6.3', name: 'Heat Transfer and Thermal Equilibrium' },
+                    { code: '6.4', name: 'Heat Capacity and Calorimetry' },
+                    { code: '6.5', name: 'Energy of Phase Changes' },
+                    { code: '6.6', name: 'Introduction to Enthalpy of Reaction' },
+                    { code: '6.7', name: 'Bond Enthalpies' },
+                    { code: '6.8', name: 'Enthalpy of Formation' },
+                    { code: '6.9', name: "Hess's Law" }
+                ]
+            },
+            {
+                unit: 7,
+                shortTitle: 'Equilibrium',
+                fullTitle: 'Unit 7: Equilibrium',
+                topics: [
+                    { code: '7.1', name: 'Introduction to Equilibrium' },
+                    { code: '7.2', name: 'Direction of Reversible Reactions' },
+                    { code: '7.3', name: 'Reaction Quotient and Equilibrium Constant' },
+                    { code: '7.4', name: 'Calculating the Equilibrium Constant' },
+                    { code: '7.5', name: 'Magnitude of the Equilibrium Constant' },
+                    { code: '7.6', name: 'Properties of the Equilibrium Constant' },
+                    { code: '7.7', name: 'Calculating Equilibrium Concentrations' },
+                    { code: '7.8', name: 'Representations of Equilibrium' },
+                    { code: '7.9', name: "Introduction to Le Châtelier's Principle" },
+                    { code: '7.10', name: "Reaction Quotient and Le Châtelier's Principle" },
+                    { code: '7.11', name: 'Introduction to Solubility Equilibria' },
+                    { code: '7.12', name: 'Common-Ion Effect' }
+                ]
+            },
+            {
+                unit: 8,
+                shortTitle: 'Acids & bases',
+                fullTitle: 'Unit 8: Acids and Bases',
+                topics: [
+                    { code: '8.1', name: 'Introduction to Acids and Bases' },
+                    { code: '8.2', name: 'pH and pOH of Strong Acids and Bases' },
+                    { code: '8.3', name: 'Weak Acid and Base Equilibria' },
+                    { code: '8.4', name: 'Acid-Base Reactions and Buffers' },
+                    { code: '8.5', name: 'Acid-Base Titrations' },
+                    { code: '8.6', name: 'Molecular Structure of Acids and Bases' },
+                    { code: '8.7', name: 'pH and pKa' },
+                    { code: '8.8', name: 'Properties of Buffers' },
+                    { code: '8.9', name: 'Henderson-Hasselbalch Equation' },
+                    { code: '8.10', name: 'Buffer Capacity' },
+                    { code: '8.11', name: 'pH and Solubility' }
+                ]
+            },
+            {
+                unit: 9,
+                shortTitle: 'Thermo & electrochem',
+                fullTitle: 'Unit 9: Thermodynamics and Electrochemistry',
+                topics: [
+                    { code: '9.1', name: 'Introduction to Entropy' },
+                    { code: '9.2', name: 'Absolute Entropy and Entropy Change' },
+                    { code: '9.3', name: 'Gibbs Free Energy and Thermodynamic Favorability' },
+                    { code: '9.4', name: 'Thermodynamic and Kinetic Control' },
+                    { code: '9.5', name: 'Free Energy and Equilibrium' },
+                    { code: '9.6', name: 'Free Energy of Dissolution' },
+                    { code: '9.7', name: 'Coupled Reactions' },
+                    { code: '9.8', name: 'Galvanic (Voltaic) and Electrolytic Cells' },
+                    { code: '9.9', name: 'Cell Potential and Free Energy' },
+                    { code: '9.10', name: 'Cell Potential Under Nonstandard Conditions' },
+                    { code: '9.11', name: 'Electrolysis and Faraday’s Law' }
+                ]
+            }
+        ];
+
+        // Offline fallback core if questions.json isn't present yet
+        const FALLBACK_CORE_QUESTIONS = [
+            {
+                unit: 1,
+                topicCode: '1.6',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'The complete photoelectron spectrum (PES) of a neutral element is shown below. Which element is represented by this spectrum?',
+                diagram: `<svg viewBox="0 0 420 155" class="w-full max-w-md my-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-2">
+                    <line x1="40" y1="125" x2="400" y2="125" stroke="#71717a" stroke-width="1.5"/>
+                    <line x1="40" y1="20" x2="40" y2="125" stroke="#71717a" stroke-width="1.5"/>
+                    <text x="220" y="148" fill="#a1a1aa" font-size="10" text-anchor="middle" font-family="monospace">Binding Energy (MJ/mol) — Decreasing →</text>
+                    <text x="14" y="72" fill="#a1a1aa" font-size="10" text-anchor="middle" transform="rotate(-90 14 72)" font-family="monospace">Rel. Electrons</text>
+                    <line x1="75" y1="125" x2="75" y2="85" stroke="#c8bef0" stroke-width="3"/>
+                    <text x="75" y="79" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="monospace">64.0 (2e⁻)</text>
+                    <line x1="165" y1="125" x2="165" y2="85" stroke="#c8bef0" stroke-width="3"/>
+                    <text x="165" y="79" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="monospace">6.84 (2e⁻)</text>
+                    <line x1="255" y1="125" x2="255" y2="28" stroke="#c8bef0" stroke-width="3"/>
+                    <text x="255" y="22" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="monospace">3.67 (6e⁻)</text>
+                    <line x1="355" y1="125" x2="355" y2="105" stroke="#c8bef0" stroke-width="3"/>
+                    <text x="355" y="99" fill="#e4e4e7" font-size="9" text-anchor="middle" font-family="monospace">0.80 (1e⁻)</text>
+                </svg>`,
+                options: ['Boron (B)', 'Sodium (Na)', 'Aluminum (Al)', 'Nitrogen (N)'],
+                correctAnswer: 'Sodium (Na)',
+                explanation: 'Answer B. Summing electrons gives 2 + 2 + 6 + 1 = 11 (1s² 2s² 2p⁶ 3s¹), which is neutral Na.'
+            },
+            {
+                unit: 2,
+                topicCode: '2.3',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'Based on the ionic radii and charges below, which compound has the greatest lattice energy magnitude?',
+                table: {
+                    headers: ['Ion', 'Na⁺', 'Mg²⁺', 'Ca²⁺', 'Cl⁻', 'O²⁻', 'S²⁻'],
+                    rows: [['Ionic Radius (pm)', '102', '72', '100', '181', '140', '184']]
+                },
+                options: ['NaCl', 'CaS', 'MgO', 'Na₂O'],
+                correctAnswer: 'MgO',
+                explanation: 'Answer C. MgO combines +2/−2 charges with the smallest internuclear separation.'
+            },
+            {
+                unit: 3,
+                topicCode: '3.13',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'Standard CuSO₄(aq) solutions give the absorbances below at 635 nm. What is [CuSO₄] if absorbance is 0.60?',
+                table: {
+                    headers: ['[CuSO₄] (M)', '0.10', '0.20', '0.30', '0.40'],
+                    rows: [['Absorbance (635 nm)', '0.24', '0.48', '0.72', '0.96']]
+                },
+                options: ['0.22 M', '0.25 M', '0.28 M', '0.35 M'],
+                correctAnswer: '0.25 M',
+                explanation: 'Answer B. A = (2.4 M⁻¹)c, so c = 0.60 / 2.4 = 0.25 M.'
+            },
+            {
+                unit: 4,
+                topicCode: '4.2',
+                difficulty: 'easy',
+                type: 'mcq',
+                points: 1,
+                prompt: 'Equal volumes of 0.10 M AgNO₃(aq) and 0.10 M CaCl₂(aq) are mixed. Which is the balanced net ionic equation?',
+                options: [
+                    '2 AgNO₃(aq) + CaCl₂(aq) → 2 AgCl(s) + Ca(NO₃)₂(aq)',
+                    'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',
+                    'Ca²⁺(aq) + 2 NO₃⁻(aq) → Ca(NO₃)₂(s)',
+                    '2 Ag⁺(aq) + 2 Cl⁻(aq) + Ca²⁺(aq) + 2 NO₃⁻(aq) → 2 AgCl(s) + Ca²⁺(aq) + 2 NO₃⁻(aq)'
+                ],
+                correctAnswer: 'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)',
+                explanation: 'Answer B. Ca²⁺ and NO₃⁻ are spectators; reducing coefficients gives Ag⁺(aq) + Cl⁻(aq) → AgCl(s).'
+            },
+            {
+                unit: 4,
+                topicCode: '4.3',
+                difficulty: 'hard',
+                type: 'mcq',
+                points: 1,
+                prompt: 'The box shows N₂(g) and H₂(g) before N₂(g) + 3 H₂(g) → 2 NH₃(g) goes to completion. What remains?',
+                diagram: `<svg viewBox="0 0 320 130" class="w-full max-w-sm my-3 rounded-xl border border-[#2e2b36] bg-[#141218] p-2">
+                    <rect x="20" y="15" width="160" height="100" rx="8" fill="none" stroke="#c8bef0" stroke-width="1.5"/>
+                    <circle cx="48" cy="40" r="7" fill="#818cf8"/><circle cx="62" cy="40" r="7" fill="#818cf8"/>
+                    <circle cx="115" cy="38" r="7" fill="#818cf8"/><circle cx="129" cy="38" r="7" fill="#818cf8"/>
+                    <circle cx="52" cy="82" r="4" fill="#e4e4e7"/><circle cx="60" cy="82" r="4" fill="#e4e4e7"/>
+                    <circle cx="95" cy="70" r="4" fill="#e4e4e7"/><circle cx="103" cy="70" r="4" fill="#e4e4e7"/>
+                    <circle cx="140" cy="72" r="4" fill="#e4e4e7"/><circle cx="148" cy="72" r="4" fill="#e4e4e7"/>
+                    <circle cx="85" cy="98" r="4" fill="#e4e4e7"/><circle cx="93" cy="98" r="4" fill="#e4e4e7"/>
+                    <circle cx="135" cy="96" r="4" fill="#e4e4e7"/><circle cx="143" cy="96" r="4" fill="#e4e4e7"/>
+                    <circle cx="205" cy="45" r="7" fill="#818cf8"/><circle cx="219" cy="45" r="7" fill="#818cf8"/><text x="234" y="49" fill="#d4d4d8" font-size="11" font-family="monospace">= N₂</text>
+                    <circle cx="208" cy="78" r="4" fill="#e4e4e7"/><circle cx="216" cy="78" r="4" fill="#e4e4e7"/><text x="234" y="82" fill="#d4d4d8" font-size="11" font-family="monospace">= H₂</text>
+                </svg>`,
+                options: [
+                    '2 NH₃ molecules and 1 unreacted N₂ molecule and 2 unreacted H₂ molecules',
+                    '4 NH₃ molecules and 0 unreacted molecules',
+                    '2 NH₃ molecules and 2 unreacted H₂ molecules',
+                    '3 NH₃ molecules and 1 unreacted N₂ molecule'
+                ],
+                correctAnswer: '2 NH₃ molecules and 1 unreacted N₂ molecule and 2 unreacted H₂ molecules',
+                explanation: 'Answer A. 1 N₂ reacts with 3 H₂ to form 2 NH₃, leaving 1 N₂ and 2 H₂.'
+            },
+            {
+                unit: 4,
+                topicCode: '4.5',
+                difficulty: 'medium',
+                type: 'frq_short',
+                points: 2,
+                prompt: 'A student mixes 50.0 mL of 0.20 M Pb(NO₃)₂(aq) with 50.0 mL of 0.20 M KI(aq) to form PbI₂(s).\n(a) Write the balanced net ionic equation.\n(b) Identify the limiting reactant and maximum moles of PbI₂(s).',
+                rubric: '(a) Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s) (1 pt).\n(b) I⁻ is limiting; 0.0050 mol PbI₂(s) forms (1 pt).'
+            },
+            {
+                unit: 5,
+                topicCode: '5.2',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'Initial rate data for 2 NO(g) + Cl₂(g) → 2 NOCl(g) are shown below. What is the rate law?',
+                table: {
+                    headers: ['Trial', '[NO]₀ (M)', '[Cl₂]₀ (M)', 'Initial Rate (M·s⁻¹)'],
+                    rows: [
+                        ['1', '0.10', '0.10', '1.8 × 10⁻²'],
+                        ['2', '0.10', '0.20', '3.6 × 10⁻²'],
+                        ['3', '0.20', '0.20', '1.44 × 10⁻¹']
+                    ]
+                },
+                options: ['Rate = k[NO][Cl₂]', 'Rate = k[NO]²[Cl₂]', 'Rate = k[NO][Cl₂]²', 'Rate = k[NO]²[Cl₂]²'],
+                correctAnswer: 'Rate = k[NO]²[Cl₂]',
+                explanation: 'Answer B. First order in Cl₂ (2× rate), second order in NO (4× rate).'
+            },
+            {
+                unit: 6,
+                topicCode: '6.9',
+                difficulty: 'medium',
+                type: 'frq_short',
+                points: 2,
+                prompt: 'Given C(s) + O₂(g) → CO₂(g) (ΔH° = −394 kJ/mol) and CO(g) + ½ O₂(g) → CO₂(g) (ΔH° = −283 kJ/mol):\n(a) Calculate ΔH° for C(s) + ½ O₂(g) → CO(g).\n(b) State whether this process is endothermic or exothermic.',
+                rubric: '(a) −394 − (−283) = −111 kJ/mol (1 pt).\n(b) Exothermic since ΔH° < 0 (1 pt).'
+            },
+            {
+                unit: 7,
+                topicCode: '7.9',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'For 2 SO₂(g) + O₂(g) ⇌ 2 SO₃(g) (ΔH° = −198 kJ/mol), which change increases SO₃(g) at equilibrium?',
+                options: [
+                    'Increasing temperature at constant pressure',
+                    'Decreasing container volume at constant temperature',
+                    'Adding a solid V₂O₅ catalyst',
+                    'Adding He(g) at constant volume'
+                ],
+                correctAnswer: 'Decreasing container volume at constant temperature',
+                explanation: 'Answer B. Higher pressure favors fewer moles of gas (3 mol → 2 mol).'
+            },
+            {
+                unit: 8,
+                topicCode: '8.9',
+                difficulty: 'medium',
+                type: 'mcq',
+                points: 1,
+                prompt: 'A 1.0 L buffer has 0.25 mol HF (pKₐ = 3.17) and 0.25 mol NaF. What is pH after adding 0.050 mol NaOH?',
+                options: ['3.00', '3.17', '3.35', '7.00'],
+                correctAnswer: '3.35',
+                explanation: 'Answer C. pH = 3.17 + log(0.30 / 0.20) = 3.35.'
+            },
+            {
+                unit: 9,
+                topicCode: '9.8',
+                difficulty: 'easy',
+                type: 'mcq',
+                points: 1,
+                prompt: 'Using E°(Cu²⁺/Cu) = +0.34 V and E°(Zn²⁺/Zn) = −0.76 V, find E°_cell and the anode.',
+                options: [
+                    'E°_cell = +1.10 V; Zn(s) is the anode',
+                    'E°_cell = +1.10 V; Cu(s) is the anode',
+                    'E°_cell = −0.42 V; Zn(s) is the anode',
+                    'E°_cell = +0.42 V; Cu(s) is the anode'
+                ],
+                correctAnswer: 'E°_cell = +1.10 V; Zn(s) is the anode',
+                explanation: 'Answer A. E°_cell = 0.34 − (−0.76) = +1.10 V; Zn is oxidized at the anode.'
+            }
+        ];
+
+        // =====================================================================
+        // 2. IN-MEMORY STATE (JSON-ONLY, NO EXTERNAL API CALLS)
+        // =====================================================================
+        let questionBank = [];
+        let bankSourceLabel = 'Built-in Core';
+        let activePracticeSet = null;
+        let practiceHistory = []; // Array of completed practice attempts (student + imported)
+
+        const setupState = {
+            selectedUnits: new Set([4]),
+            selectedTopics: new Set(AP_CHEM_UNITS.find(u => u.unit === 4).topics.map(t => t.code)),
+            difficulty: 'all',
+            questionCount: 5,
+            selectedTypes: new Set(['mcq'])
+        };
+
+        function normalizePromptKey(promptStr) {
+            const subSupMap = {
+                '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+                '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+                '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+                '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+                '⁺': '+', '⁻': '-'
+            };
+            return String(promptStr || '')
+                .replace(/<[^>]*>/g, '')
+                .replace(/[₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, ch => subSupMap[ch] || ch)
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
+        function deduplicateQuestions(items) {
+            const seen = new Set();
+            const out = [];
+            (items || []).forEach(item => {
+                if (!item || !item.prompt) return;
+                const key = `${item.type || 'mcq'}::${normalizePromptKey(item.prompt)}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    out.push(normalizeBankItem(item));
+                }
+            });
+            return out;
+        }
+
+        function getTopicMetadata(topicCode) {
+            const clean = String(topicCode || '4.2').split(' ')[0];
+            const unitNum = parseInt(clean.split('.')[0], 10) || 4;
+            const u = AP_CHEM_UNITS.find(item => item.unit === unitNum) || AP_CHEM_UNITS[3];
+            const t = u.topics.find(item => item.code === clean) || u.topics[0];
+            return { unitNum: u.unit, code: t.code, name: t.name };
+        }
+
+        function normalizeBankItem(item) {
+            const meta = getTopicMetadata(item.topicCode || item.topic || `${item.unit || 4}.1`);
+            const type = item.type || 'mcq';
+            return {
+                unit: Number(item.unit) || meta.unitNum,
+                topicCode: meta.code,
+                topic: `${meta.code} ${meta.name}`,
+                difficulty: item.difficulty || 'medium',
+                type,
+                points: item.points || (type === 'frq_long' ? 4 : (type === 'frq_short' ? 2 : 1)),
+                prompt: item.prompt || '',
+                table: item.table || null,
+                diagram: item.diagram || '',
+                options: Array.isArray(item.options) ? [...item.options] : [],
+                correctAnswer: item.correctAnswer || '',
+                explanation: item.explanation || '',
+                rubric: item.rubric || ''
+            };
+        }
+
+        async function loadExternalBank(notify = false) {
+            const url = (document.getElementById('bank-url-input')?.value || './questions.json').trim() || './questions.json';
+            try {
+                const fetchUrl = url.includes('?') ? `${url}&t=${Date.now()}` : `${url}?t=${Date.now()}`;
+                const res = await fetch(fetchUrl, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const items = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+                if (items.length === 0) throw new Error('Empty JSON bank');
+                questionBank = deduplicateQuestions(items);
+                bankSourceLabel = 'questions.json';
+                updateBankIndicators();
+                if (notify) showToast(`Loaded ${questionBank.length} unique questions from ${url}.`, 'success');
+                return;
+            } catch (err) {
+                questionBank = deduplicateQuestions(FALLBACK_CORE_QUESTIONS);
+                bankSourceLabel = 'Built-in Core';
+                updateBankIndicators();
+                if (notify) showToast('Could not fetch questions.json — using built-in core.', 'info');
+            }
+        }
+
+        function importLocalBankJson(event) {
+            const file = event.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const items = Array.isArray(data) ? data : (Array.isArray(data.questions) ? data.questions : []);
+                    if (items.length === 0) {
+                        showToast('No questions found in that JSON file.', 'error');
+                        return;
+                    }
+                    questionBank = deduplicateQuestions(items);
+                    bankSourceLabel = file.name;
+                    updateBankIndicators();
+                    showToast(`Loaded ${questionBank.length} unique questions from ${file.name}.`, 'success');
+                } catch (err) {
+                    showToast('Could not parse that JSON file.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function updateBankIndicators() {
+            const count = questionBank.length;
+            const navLbl = document.getElementById('bank-status-label');
+            const badge = document.getElementById('bank-loaded-badge');
+            const inlinePill = document.getElementById('bank-pill-inline');
+            if (navLbl) navLbl.textContent = `Bank (${count})`;
+            if (badge) badge.textContent = `${bankSourceLabel} (${count} unique)`;
+            if (inlinePill) inlinePill.textContent = `${count} bank items`;
+        }
+
+        function openBankModal() {
+            document.getElementById('bank-modal')?.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeBankModal() {
+            document.getElementById('bank-modal')?.classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 3. UI HELPERS & NAVIGATION
+        // =====================================================================
+        function switchTab(tabName) {
+            ['practice', 'progress', 'insights'].forEach(name => {
+                const view = document.getElementById(`view-${name}`);
+                const btn = document.getElementById(`tab-btn-${name}`);
+                if (!view || !btn) return;
+                const active = name === tabName;
+                view.classList.toggle('hidden', !active);
+                btn.classList.toggle('border-lavender', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-zinc-400', !active);
+            });
+            if (tabName === 'progress') renderMyProgress();
+            if (tabName === 'insights') renderTeacherInsights();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateHistoryPills() {
+            const count = practiceHistory.length;
+            const aPill = document.getElementById('tab-attempts-pill');
+            const rPill = document.getElementById('tab-records-pill');
+            if (aPill) aPill.textContent = count;
+            if (rPill) rPill.textContent = count;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorClasses =
+                type === 'success' ? 'border-emerald-500/40 bg-surface text-emerald-200' :
+                type === 'error' ? 'border-rose-500/40 bg-surface text-rose-200' :
+                'border-lavender/40 bg-surface text-zinc-100';
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border ${colorClasses} text-xs font-medium shadow-xl animate-fade-slide`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatChemHtml(str) {
+            return String(str ?? '')
+                .replace(/<(?!\/?(sub|sup|i|b|br)\b)[^>]*>/gi, '')
+                .replace(/\n/g, '<br>');
+        }
+
+        function renderStimulusHtml(q) {
+            let html = '';
+            if (q && q.table && Array.isArray(q.table.headers) && Array.isArray(q.table.rows)) {
+                html += `
+                    <div class="overflow-x-auto my-2">
+                        <table class="cb-stimulus-table">
+                            <thead>
+                                <tr>${q.table.headers.map(h => `<th class="chem-formula">${formatChemHtml(h)}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody>
+                                ${q.table.rows.map(row => `<tr>${row.map(cell => `<td class="chem-formula">${formatChemHtml(cell)}</td>`).join('')}</tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            if (q && q.diagram) {
+                html += `<div class="my-2">${q.diagram}</div>`;
+            }
+            return html;
+        }
+
+        // =====================================================================
+        // 4. UNIT / TOPIC / SESSION BUILDER
+        // =====================================================================
+        function renderUnitsGrid() {
+            const grid = document.getElementById('units-grid');
+            if (!grid) return;
+            grid.innerHTML = AP_CHEM_UNITS.map(u => {
+                const isSelected = setupState.selectedUnits.has(u.unit);
+                const cardStyle = isSelected
+                    ? 'bg-lavender text-canvas border-lavender shadow-md shadow-lavender/10'
+                    : 'bg-surface text-zinc-200 border-borderSubtle hover:border-zinc-500';
+                const subTextStyle = isSelected ? 'text-canvas/80' : 'text-zinc-400';
+                return `
+                    <button type="button" onclick="toggleUnit(${u.unit})"
+                        class="text-left rounded-xl border p-3.5 transition-all flex flex-col justify-between min-h-[106px] cursor-pointer ${cardStyle}">
+                        <span class="text-[11px] font-medium ${subTextStyle}">Unit</span>
+                        <span class="font-serif text-3xl leading-none my-1.5">${u.unit}</span>
+                        <span class="text-[11px] leading-snug font-medium ${subTextStyle}">${u.shortTitle}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleUnit(unitNum) {
+            const unitObj = AP_CHEM_UNITS.find(u => u.unit === unitNum);
+            if (!unitObj) return;
+            if (setupState.selectedUnits.has(unitNum)) {
+                if (setupState.selectedUnits.size === 1) {
+                    showToast('Keep at least one unit selected.', 'info');
+                    return;
+                }
+                setupState.selectedUnits.delete(unitNum);
+                unitObj.topics.forEach(t => setupState.selectedTopics.delete(t.code));
+            } else {
+                setupState.selectedUnits.add(unitNum);
+                unitObj.topics.forEach(t => setupState.selectedTopics.add(t.code));
+            }
+            renderUnitsGrid();
+            renderTopicsSection();
+        }
+
+        function selectAllUnits() {
+            AP_CHEM_UNITS.forEach(u => {
+                setupState.selectedUnits.add(u.unit);
+                u.topics.forEach(t => setupState.selectedTopics.add(t.code));
+            });
+            renderUnitsGrid();
+            renderTopicsSection();
+        }
+
+        function renderTopicsSection() {
+            const container = document.getElementById('topics-container');
+            const counter = document.getElementById('topics-selected-counter');
+            if (!container) return;
+
+            const sortedUnits = Array.from(setupState.selectedUnits).sort((a, b) => a - b);
+            container.innerHTML = sortedUnits.map(unitNum => {
+                const u = AP_CHEM_UNITS.find(item => item.unit === unitNum);
+                const allUnitSelected = u.topics.every(t => setupState.selectedTopics.has(t.code));
+                return `
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <h3 class="font-serif text-lg text-white">${u.fullTitle}</h3>
+                            <button type="button" onclick="toggleAllTopicsInUnit(${u.unit}, ${!allUnitSelected})"
+                                class="text-xs text-zinc-400 hover:text-lavender transition-colors cursor-pointer p-1">
+                                ${allUnitSelected ? 'Clear all' : 'Select all'}
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5">
+                            ${u.topics.map(t => {
+                                const checked = setupState.selectedTopics.has(t.code);
+                                return `
+                                    <label class="flex items-start gap-2.5 text-xs cursor-pointer group select-none py-0.5">
+                                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTopic('${t.code}')"
+                                            class="mt-0.5 w-4 h-4 rounded accent-[#c8bef0] cursor-pointer">
+                                        <span class="font-mono text-zinc-500 group-hover:text-zinc-300 shrink-0">${t.code}</span>
+                                        <span class="${checked ? 'text-zinc-100' : 'text-zinc-400'} group-hover:text-white leading-snug">${t.name}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (counter) counter.textContent = `${setupState.selectedTopics.size} selected`;
+        }
+
+        function toggleTopic(code) {
+            if (setupState.selectedTopics.has(code)) setupState.selectedTopics.delete(code);
+            else setupState.selectedTopics.add(code);
+            renderTopicsSection();
+        }
+
+        function toggleAllTopicsInUnit(unitNum, shouldSelect) {
+            const u = AP_CHEM_UNITS.find(item => item.unit === unitNum);
+            if (!u) return;
+            u.topics.forEach(t => {
+                if (shouldSelect) setupState.selectedTopics.add(t.code);
+                else setupState.selectedTopics.delete(t.code);
+            });
+            renderTopicsSection();
+        }
+
+        function setDifficultyFilter(diff) {
+            setupState.difficulty = diff;
+            ['all', 'easy', 'medium', 'hard'].forEach(k => {
+                const btn = document.getElementById(`btn-diff-${k}`);
+                if (!btn) return;
+                btn.className = k === diff
+                    ? 'px-3 py-1.5 rounded-md text-xs font-medium border border-lavender bg-lavender/15 text-lavender cursor-pointer'
+                    : 'px-3 py-1.5 rounded-md text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 cursor-pointer';
+            });
+            updateFormatSummaryHint();
+        }
+
+        function adjustQuestionCount(delta) {
+            setupState.questionCount = Math.max(1, Math.min(15, setupState.questionCount + delta));
+            const disp = document.getElementById('question-count-display');
+            if (disp) disp.textContent = setupState.questionCount;
+            updateFormatSummaryHint();
+        }
+
+        function toggleQuestionType(qType) {
+            if (setupState.selectedTypes.has(qType)) {
+                if (setupState.selectedTypes.size === 1) {
+                    showToast('Select at least one question type.', 'info');
+                    return;
+                }
+                setupState.selectedTypes.delete(qType);
+            } else {
+                setupState.selectedTypes.add(qType);
+            }
+            ['mcq', 'frq_short', 'frq_long'].forEach(t => {
+                const btn = document.getElementById(`btn-type-${t}`);
+                if (!btn) return;
+                btn.className = setupState.selectedTypes.has(t)
+                    ? 'px-3.5 py-2 rounded-full text-xs font-medium border border-lavender bg-lavender/15 text-lavender transition-all cursor-pointer'
+                    : 'px-3.5 py-2 rounded-full text-xs font-medium border border-borderSubtle bg-surface text-zinc-300 hover:border-zinc-500 transition-all cursor-pointer';
+            });
+            updateFormatSummaryHint();
+        }
+
+        function updateFormatSummaryHint() {
+            const hint = document.getElementById('format-summary-hint');
+            if (!hint) return;
+            const n = setupState.questionCount;
+            const labels = [];
+            if (setupState.selectedTypes.has('mcq')) labels.push('multiple-choice');
+            if (setupState.selectedTypes.has('frq_short')) labels.push('short FRQ');
+            if (setupState.selectedTypes.has('frq_long')) labels.push('long FRQ');
+            const diffPrefix = setupState.difficulty === 'all' ? '' : `${setupState.difficulty} `;
+            hint.textContent = `You'll get ${n} ${diffPrefix}${labels.join(' & ')} question${n === 1 ? '' : 's'}.`;
+        }
+
+        // =====================================================================
+        // 5. JSON-ONLY QUESTION SELECTION & PRACTICE RUNNER
+        // =====================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function selectQuestionsFromBank() {
+            const topics = setupState.selectedTopics;
+            const units = setupState.selectedUnits;
+            const types = setupState.selectedTypes;
+            const diff = setupState.difficulty;
+            const count = setupState.questionCount;
+
+            const matchesTypeAndDiff = (item, ignoreDiff = false) =>
+                types.has(item.type) && (ignoreDiff || diff === 'all' || item.difficulty === diff);
+
+            // Tier 1: Exact selected topic + type + difficulty
+            const tier1 = shuffleArray(questionBank.filter(q => topics.has(q.topicCode) && matchesTypeAndDiff(q)));
+            // Tier 2: Selected unit + type + difficulty
+            const tier2 = shuffleArray(questionBank.filter(q => !topics.has(q.topicCode) && units.has(q.unit) && matchesTypeAndDiff(q)));
+            // Tier 3: Selected unit + type (any difficulty)
+            const tier3 = shuffleArray(questionBank.filter(q => units.has(q.unit) && matchesTypeAndDiff(q, true)));
+            // Tier 4: Any unit + type
+            const tier4 = shuffleArray(questionBank.filter(q => matchesTypeAndDiff(q, true)));
+
+            const orderedPool = deduplicateQuestions([...tier1, ...tier2, ...tier3, ...tier4]);
+            if (orderedPool.length === 0) return [];
+
+            const picked = [];
+            for (let i = 0; i < count; i++) {
+                const src = orderedPool[i % orderedPool.length];
+                picked.push({
+                    ...src,
+                    id: `p_${Date.now()}_${i}`
+                });
+            }
+            return picked;
+        }
+
+        function startPracticeSession() {
+            if (setupState.selectedTopics.size === 0) {
+                showToast('Select at least one topic first.', 'error');
+                return;
+            }
+            const questions = selectQuestionsFromBank();
+            if (questions.length === 0) {
+                showToast('No matching questions found in your JSON bank.', 'error');
+                return;
+            }
+
+            const sortedUnits = Array.from(setupState.selectedUnits).sort((a, b) => a - b);
+            const title = sortedUnits.length === 1
+                ? AP_CHEM_UNITS.find(u => u.unit === sortedUnits[0]).fullTitle
+                : `Units ${sortedUnits.join(', ')} Practice`;
+
+            activePracticeSet = { title, units: sortedUnits, questions };
+
+            document.getElementById('practice-setup-panel')?.classList.add('hidden');
+            document.getElementById('active-session-section')?.classList.remove('hidden');
+            document.getElementById('session-feedback-panel')?.classList.add('hidden');
+            document.getElementById('session-title').textContent = title;
+            const totalPts = questions.reduce((acc, q) => acc + (q.points || 1), 0);
+            document.getElementById('session-meta-text').textContent = `${questions.length} question${questions.length === 1 ? '' : 's'} • ${totalPts} pt${totalPts === 1 ? '' : 's'} • ${bankSourceLabel}`;
+
+            renderPracticeQuestions(questions);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function returnToSetup() {
+            document.getElementById('active-session-section')?.classList.add('hidden');
+            document.getElementById('practice-setup-panel')?.classList.remove('hidden');
+        }
+
+        function launchWarmupForTopic(topicCode) {
+            const meta = getTopicMetadata(topicCode);
+            setupState.selectedUnits = new Set([meta.unitNum]);
+            setupState.selectedTopics = new Set([meta.code]);
+            setupState.questionCount = 3;
+            setupState.selectedTypes = new Set(['mcq']);
+            document.getElementById('question-count-display').textContent = '3';
+            renderUnitsGrid();
+            renderTopicsSection();
+            updateFormatSummaryHint();
+            switchTab('practice');
+            startPracticeSession();
+        }
+
+        function practiceWeakestTopics() {
+            const stats = computeTopicStats(practiceHistory);
+            if (stats.length === 0) {
+                showToast('Complete one practice set first so we can spot weak topics.', 'info');
+                return;
+            }
+            const weak = stats.filter(s => s.percent < 75).slice(0, 4);
+            const targets = weak.length > 0 ? weak : stats.slice(0, 2);
+            setupState.selectedUnits = new Set();
+            setupState.selectedTopics = new Set();
+            targets.forEach(item => {
+                const meta = getTopicMetadata(item.topicCode);
+                setupState.selectedUnits.add(meta.unitNum);
+                setupState.selectedTopics.add(meta.code);
+            });
+            renderUnitsGrid();
+            renderTopicsSection();
+            startPracticeSession();
+        }
+
+        function insertChemSymbol(textareaId, symbol) {
+            const ta = document.getElementById(textareaId);
+            if (!ta) return;
+            const start = ta.selectionStart || 0;
+            const end = ta.selectionEnd || 0;
+            ta.value = ta.value.slice(0, start) + symbol + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + symbol.length;
+        }
+
+        function renderPracticeQuestions(questions) {
+            const container = document.getElementById('practice-questions-container');
+            if (!container) return;
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            const chemButtons = ['→', '⇌', 'Δ', '°', '⁺', '⁻', '²⁺', '³⁺', '₂', '₃', '₄'];
+
+            container.innerHTML = questions.map((q, idx) => {
+                const diffBadge = q.difficulty
+                    ? `<span class="px-2 py-0.5 rounded bg-canvas text-[10px] uppercase text-zinc-400 border border-borderSubtle">${escapeHtml(q.difficulty)}</span>`
+                    : '';
+
+                if (q.type === 'mcq') {
+                    return `
+                        <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-lavender font-semibold">Question ${idx + 1}</span>
+                                    <span class="text-zinc-500">• ${escapeHtml(q.topic)}</span>
+                                    ${diffBadge}
+                                </div>
+                                <span class="text-zinc-400">1 pt</span>
+                            </div>
+                            <div class="text-sm sm:text-[15px] text-zinc-100 leading-relaxed chem-formula">
+                                ${formatChemHtml(q.prompt)}
+                                ${renderStimulusHtml(q)}
+                            </div>
+                            <div class="space-y-2.5 pt-1">
+                                ${(q.options || []).map((opt, oIdx) => `
+                                    <label class="flex items-start gap-3.5 rounded-xl border border-borderSubtle bg-canvas/80 hover:border-lavender/60 px-4 py-3 text-sm text-zinc-200 cursor-pointer transition-colors">
+                                        <input type="radio" name="prac_q_${idx}" value="${oIdx}" class="mt-1 accent-[#c8bef0] w-4 h-4 cursor-pointer">
+                                        <span class="font-mono text-xs text-zinc-500 mt-0.5">${letters[oIdx]}</span>
+                                        <span class="leading-relaxed chem-formula">${formatChemHtml(opt)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const taId = `prac_frq_${idx}`;
+                return `
+                    <div class="rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-lavender font-semibold">Question ${idx + 1}</span>
+                                <span class="text-zinc-500">• ${escapeHtml(q.topic)}</span>
+                                ${diffBadge}
+                            </div>
+                            <span class="text-zinc-400">${q.type === 'frq_long' ? 'Long FRQ' : 'Short FRQ'} • ${q.points} pts</span>
+                        </div>
+                        <div class="text-sm sm:text-[15px] text-zinc-100 leading-relaxed chem-formula">
+                            ${formatChemHtml(q.prompt)}
+                            ${renderStimulusHtml(q)}
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-mono text-zinc-500 mr-1">Chem Pad:</span>
+                                ${chemButtons.map(sym => `
+                                    <button type="button" onclick="insertChemSymbol('${taId}', '${sym}')"
+                                        class="px-2.5 py-1.5 rounded bg-canvas hover:bg-surfaceHover border border-borderSubtle text-xs font-mono text-zinc-200 cursor-pointer">${sym}</button>
+                                `).join('')}
+                            </div>
+                            <textarea id="${taId}" rows="${q.type === 'frq_long' ? 6 : 4}"
+                                placeholder="Write your claim, evidence, equations, and calculations..."
+                                class="w-full rounded-xl border border-borderSubtle bg-canvas p-3.5 text-sm text-white placeholder:text-zinc-500 focus:border-lavender focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetCurrentAnswers() {
+            document.getElementById('practice-form')?.reset();
+            document.getElementById('session-feedback-panel')?.classList.add('hidden');
+        }
+
+        function handlePracticeSubmit(event) {
+            event.preventDefault();
+            if (!activePracticeSet) return;
+
+            const studentName = (document.getElementById('student-name')?.value || '').trim() || 'Student';
+            const block = document.getElementById('student-block')?.value || 'Period 1';
+            let earnedPoints = 0;
+            let totalPoints = 0;
+            const results = [];
+
+            for (let idx = 0; idx < activePracticeSet.questions.length; idx++) {
+                const q = activePracticeSet.questions[idx];
+                const pts = q.points || 1;
+                totalPoints += pts;
+
+                if (q.type === 'mcq') {
+                    const checked = document.querySelector(`input[name="prac_q_${idx}"]:checked`);
+                    if (!checked) {
+                        showToast(`Pick an answer for Question ${idx + 1}.`, 'error');
+                        return;
+                    }
+                    const chosenOpt = q.options[parseInt(checked.value, 10)];
+                    const isCorrect = chosenOpt === q.correctAnswer;
+                    if (isCorrect) earnedPoints += pts;
+                    results.push({
+                        topicCode: q.topicCode,
+                        topic: q.topic,
+                        type: 'mcq',
+                        studentAnswer: chosenOpt,
+                        correctAnswer: q.correctAnswer,
+                        isCorrect,
+                        earned: isCorrect ? pts : 0,
+                        maxPoints: pts,
+                        explanation: q.explanation || ''
+                    });
+                } else {
+                    const text = (document.getElementById(`prac_frq_${idx}`)?.value || '').trim();
+                    if (!text) {
+                        showToast(`Write a response for Question ${idx + 1}.`, 'error');
+                        return;
+                    }
+                    const earned = text.length >= 25 ? pts : Math.max(1, Math.floor(pts / 2));
+                    earnedPoints += earned;
+                    results.push({
+                        topicCode: q.topicCode,
+                        topic: q.topic,
+                        type: q.type,
+                        studentAnswer: text,
+                        correctAnswer: q.rubric || '',
+                        isCorrect: earned === pts,
+                        earned,
+                        maxPoints: pts,
+                        explanation: q.rubric || ''
+                    });
+                }
+            }
+
+            const record = {
+                id: `att_${Date.now()}`,
+                studentName,
+                block,
+                timestamp: new Date().toISOString(),
+                setTitle: activePracticeSet.title,
+                earnedPoints,
+                totalPoints,
+                percent: Math.round((earnedPoints / Math.max(1, totalPoints)) * 100),
+                results
+            };
+
+            practiceHistory.unshift(record);
+            updateHistoryPills();
+
+            const fbPanel = document.getElementById('session-feedback-panel');
+            document.getElementById('feedback-heading').textContent = `${studentName} (${block}) — ${activePracticeSet.title}`;
+            document.getElementById('feedback-score-big').textContent = `${earnedPoints} / ${totalPoints}`;
+            document.getElementById('feedback-percent-badge').textContent = `${record.percent}% Accuracy`;
+
+            document.getElementById('feedback-breakdown-list').innerHTML = results.map((r, i) => `
+                <div class="rounded-xl border ${r.isCorrect ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-rose-500/40 bg-rose-950/20'} p-4 space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono">
+                        <span class="font-semibold ${r.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                            Q${i + 1} (${escapeHtml(r.topic)}) — ${r.earned}/${r.maxPoints} pt
+                        </span>
+                        <span>${r.isCorrect ? 'Solid' : 'Revisit'}</span>
+                    </div>
+                    <div class="text-zinc-300 chem-formula"><strong>Your response:</strong> ${formatChemHtml(r.studentAnswer)}</div>
+                    ${r.type === 'mcq' ? `<div class="text-emerald-200 chem-formula"><strong>Correct answer:</strong> ${formatChemHtml(r.correctAnswer)}</div>` : ''}
+                    ${r.explanation ? `<div class="text-zinc-400 pt-1 border-t border-borderSubtle/60 leading-relaxed chem-formula">${formatChemHtml(r.explanation)}</div>` : ''}
+                </div>
+            `).join('');
+
+            fbPanel.classList.remove('hidden');
+            fbPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Checked and added to your progress!', 'success');
+        }
+
+        // =====================================================================
+        // 6. TOPIC ANALYTICS, PROGRESS EXPORT & TEACHER IMPORT
+        // =====================================================================
+        function computeTopicStats(records) {
+            const map = new Map();
+            (records || []).forEach(rec => {
+                (rec.results || []).forEach(item => {
+                    const meta = getTopicMetadata(item.topicCode || item.topic);
+                    const existing = map.get(meta.code) || {
+                        topicCode: meta.code,
+                        topic: `${meta.code} ${meta.name}`,
+                        earned: 0,
+                        possible: 0,
+                        items: 0
+                    };
+                    existing.earned += Number(item.earned || 0);
+                    existing.possible += Number(item.maxPoints || 1);
+                    existing.items += 1;
+                    map.set(meta.code, existing);
+                });
+            });
+            return Array.from(map.values())
+                .map(s => ({
+                    ...s,
+                    percent: Math.round((s.earned / Math.max(1, s.possible)) * 100)
+                }))
+                .sort((a, b) => a.percent - b.percent || b.items - a.items);
+        }
+
+        function renderMyProgress() {
+            const sets = practiceHistory.length;
+            const stats = computeTopicStats(practiceHistory);
+
+            document.getElementById('my-kpi-sets').textContent = sets;
+            const barsEl = document.getElementById('my-topic-bars');
+            const recentEl = document.getElementById('my-recent-list');
+
+            if (sets === 0) {
+                document.getElementById('my-kpi-acc').textContent = '—';
+                document.getElementById('my-kpi-mastered').textContent = '—';
+                document.getElementById('my-kpi-focus').textContent = '—';
+                barsEl.innerHTML = '<p class="text-xs text-zinc-500">Finish a practice set to see topic-by-topic mastery.</p>';
+                recentEl.innerHTML = '<p class="text-xs text-zinc-500">No sets completed in this session yet.</p>';
+                return;
+            }
+
+            const avg = Math.round(practiceHistory.reduce((acc, s) => acc + s.percent, 0) / sets);
+            const mastered = stats.filter(s => s.percent >= 75).length;
+            document.getElementById('my-kpi-acc').textContent = `${avg}%`;
+            document.getElementById('my-kpi-mastered').textContent = `${mastered}/${stats.length}`;
+            document.getElementById('my-kpi-focus').textContent = stats[0] ? stats[0].topicCode : '—';
+
+            barsEl.innerHTML = stats.map(s => {
+                const barColor = s.percent >= 75 ? 'bg-emerald-400' : s.percent >= 50 ? 'bg-amber-400' : 'bg-rose-400';
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="font-medium text-zinc-200">${escapeHtml(s.topic)}</span>
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-zinc-300">${s.earned}/${s.possible} pts (${s.percent}%)</span>
+                                <button type="button" onclick="launchWarmupForTopic('${s.topicCode}')"
+                                    class="text-lavender hover:underline cursor-pointer">
+                                    Practice
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                            <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${s.percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            recentEl.innerHTML = practiceHistory.slice(0, 8).map(rec => `
+                <div class="rounded-xl border border-borderSubtle bg-canvas/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="font-medium text-zinc-100">${escapeHtml(rec.setTitle)}</span>
+                        <span class="text-zinc-500 font-mono ml-2">${escapeHtml(rec.studentName)} • ${escapeHtml(rec.block)}</span>
+                    </div>
+                    <span class="font-mono text-lavender font-semibold">${rec.earnedPoints}/${rec.totalPoints} (${rec.percent}%)</span>
+                </div>
+            `).join('');
+        }
+
+        function downloadStudentProgressJson() {
+            if (practiceHistory.length === 0) {
+                showToast('Complete at least one practice set before downloading.', 'info');
+                return;
+            }
+            const first = practiceHistory[0];
+            const payload = {
+                format: 'ap-chem-studio-student-progress-v2',
+                exportedAt: new Date().toISOString(),
+                studentName: first.studentName,
+                block: first.block,
+                attempts: practiceHistory
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${first.studentName.replace(/\s+/g, '_')}_APChem_Progress.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded student progress JSON.', 'success');
+        }
+
+        function importStudentProgressFiles(event) {
+            const files = Array.from(event.target?.files || []);
+            if (files.length === 0) return;
+
+            let importedAttempts = 0;
+            let processed = 0;
+            const seenIds = new Set(practiceHistory.map(p => p.id));
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        const list = Array.isArray(data.attempts) ? data.attempts : (data.results ? [data] : []);
+                        list.forEach((att, idx) => {
+                            const id = att.id || `imp_${Date.now()}_${processed}_${idx}`;
+                            if (!seenIds.has(id) && Array.isArray(att.results)) {
+                                seenIds.add(id);
+                                practiceHistory.push({ ...att, id });
+                                importedAttempts += 1;
+                            }
+                        });
+                    } catch (err) {
+                        // Skip malformed file
+                    } finally {
+                        processed += 1;
+                        if (processed === files.length) {
+                            updateHistoryPills();
+                            renderTeacherInsights();
+                            showToast(`Imported ${importedAttempts} practice set${importedAttempts === 1 ? '' : 's'}.`, 'success');
+                        }
+                    }
+                };
+                reader.readAsText(file);
+            });
+            event.target.value = '';
+        }
+
+        function loadSampleClassData() {
+            const samples = [
+                {
+                    id: 'cls_1', studentName: 'Maya Lin', block: 'Period 1', setTitle: 'Unit 4 Practice',
+                    earnedPoints: 4, totalPoints: 5, percent: 80,
+                    results: [
+                        { topicCode: '4.2', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.3', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.5', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.6', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.9', earned: 1, maxPoints: 1 }
+                    ]
+                },
+                {
+                    id: 'cls_2', studentName: 'Jordan Alvarez', block: 'Period 1', setTitle: 'Unit 4 Practice',
+                    earnedPoints: 3, totalPoints: 5, percent: 60,
+                    results: [
+                        { topicCode: '4.2', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.3', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.5', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.6', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.9', earned: 1, maxPoints: 1 }
+                    ]
+                },
+                {
+                    id: 'cls_3', studentName: 'Priya Patel', block: 'Period 2', setTitle: 'Unit 4 Practice',
+                    earnedPoints: 3, totalPoints: 5, percent: 60,
+                    results: [
+                        { topicCode: '4.2', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.3', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.5', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.6', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.9', earned: 1, maxPoints: 1 }
+                    ]
+                },
+                {
+                    id: 'cls_4', studentName: 'Caleb Kim', block: 'Period 4', setTitle: 'Unit 4 Practice',
+                    earnedPoints: 2, totalPoints: 5, percent: 40,
+                    results: [
+                        { topicCode: '4.2', earned: 1, maxPoints: 1 },
+                        { topicCode: '4.3', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.5', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.6', earned: 0, maxPoints: 1 },
+                        { topicCode: '4.9', earned: 1, maxPoints: 1 }
+                    ]
+                }
+            ];
+            const seen = new Set(practiceHistory.map(p => p.id));
+            samples.forEach(s => { if (!seen.has(s.id)) practiceHistory.push(s); });
+            updateHistoryPills();
+            renderTeacherInsights();
+            showToast('Loaded sample class practice data.', 'success');
+        }
+
+        function clearSessionRecords() {
+            practiceHistory = [];
+            updateHistoryPills();
+            renderMyProgress();
+            renderTeacherInsights();
+            showToast('Cleared session records.', 'info');
+        }
+
+        function renderTeacherInsights() {
+            const block = document.getElementById('insights-block-filter')?.value || 'ALL';
+            const filtered = block === 'ALL' ? practiceHistory : practiceHistory.filter(r => r.block === block);
+            const stats = computeTopicStats(filtered);
+
+            document.getElementById('ins-kpi-sets').textContent = filtered.length;
+            document.getElementById('ins-roster-count').textContent = `${filtered.length} set${filtered.length === 1 ? '' : 's'}`;
+
+            const barsEl = document.getElementById('ins-topic-bars');
+            const tbody = document.getElementById('ins-roster-body');
+
+            if (filtered.length === 0) {
+                document.getElementById('ins-kpi-avg').textContent = '—';
+                document.getElementById('ins-kpi-gaps').textContent = '—';
+                document.getElementById('ins-kpi-priority').textContent = '—';
+                barsEl.innerHTML = '<p class="text-xs text-zinc-500">Import student progress JSON files or click "Sample class" to rank topics for reteaching.</p>';
+                tbody.innerHTML = '<tr><td colspan="4" class="py-8 px-4 text-center text-xs text-zinc-500">No student practice logs loaded yet.</td></tr>';
+                return;
+            }
+
+            const avg = Math.round(filtered.reduce((acc, s) => acc + s.percent, 0) / filtered.length);
+            const gaps = stats.filter(s => s.percent < 70).length;
+            document.getElementById('ins-kpi-avg').textContent = `${avg}%`;
+            document.getElementById('ins-kpi-gaps').textContent = gaps;
+            document.getElementById('ins-kpi-priority').textContent = stats[0] ? `${stats[0].topicCode} (${stats[0].percent}%)` : '—';
+
+            barsEl.innerHTML = stats.map(s => {
+                const barColor = s.percent >= 75 ? 'bg-emerald-400' : s.percent >= 50 ? 'bg-amber-400' : 'bg-rose-400';
+                return `
+                    <button type="button" onclick="launchWarmupForTopic('${s.topicCode}')"
+                        class="w-full text-left space-y-1.5 group cursor-pointer">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-medium text-zinc-200 group-hover:text-lavender transition-colors">${escapeHtml(s.topic)}</span>
+                            <span class="font-mono text-zinc-300">${s.earned}/${s.possible} pts (${s.percent}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-canvas overflow-hidden">
+                            <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${s.percent}%"></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            tbody.innerHTML = filtered.map(rec => {
+                const missed = Array.from(new Set(
+                    (rec.results || [])
+                        .filter(item => Number(item.earned || 0) < Number(item.maxPoints || 1))
+                        .map(item => getTopicMetadata(item.topicCode || item.topic).code)
+                ));
+                const missedHtml = missed.length > 0
+                    ? missed.map(code => `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono text-[11px]">${code}</span>`).join(' ')
+                    : '<span class="text-xs font-mono text-emerald-400">None</span>';
+
+                return `
+                    <tr class="hover:bg-surfaceHover/50 transition-colors">
+                        <td class="py-3 px-4 font-medium text-zinc-100">${escapeHtml(rec.studentName)}</td>
+                        <td class="py-3 px-4 text-xs font-mono text-zinc-400">${escapeHtml(rec.block)}</td>
+                        <td class="py-3 px-4 font-mono text-xs">
+                            <span class="text-lavender font-semibold">${rec.earnedPoints}/${rec.totalPoints}</span>
+                            <span class="text-zinc-500 ml-1">(${rec.percent}%)</span>
+                        </td>
+                        <td class="py-3 px-4"><div class="flex flex-wrap gap-1.5">${missedHtml}</div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function exportInsightsCsv() {
+            if (practiceHistory.length === 0) {
+                showToast('No records to export yet.', 'info');
+                return;
+            }
+            const headers = ['Student', 'Period', 'Set', 'Earned', 'Possible', 'Percent', 'Missed Topics'];
+            const rows = practiceHistory.map(rec => {
+                const missed = Array.from(new Set(
+                    (rec.results || [])
+                        .filter(item => Number(item.earned || 0) < Number(item.maxPoints || 1))
+                        .map(item => getTopicMetadata(item.topicCode || item.topic).code)
+                )).join(' ');
+                return [
+                    `"${rec.studentName.replace(/"/g, '""')}"`,
+                    `"${rec.block}"`,
+                    `"${(rec.setTitle || '').replace(/"/g, '""')}"`,
+                    rec.earnedPoints,
+                    rec.totalPoints,
+                    `${rec.percent}%`,
+                    `"${missed}"`
+                ].join(',');
+            });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'AP_Chem_Studio_2_Focus.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported CSV summary.', 'success');
+        }
+
+        // =====================================================================
+        // 7. INITIALIZATION
+        // =====================================================================
+        window.onload = function () {
+            renderUnitsGrid();
+            renderTopicsSection();
+            updateFormatSummaryHint();
+            updateHistoryPills();
+            loadExternalBank(false);
+            if (window.lucide) lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
